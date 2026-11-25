@@ -208,3 +208,11 @@ Availability is checked when the change is asked for and again at approval. Item
 booking keep the rate they were booked at; new items use today's rate; the loyalty discount is
 worked out again. Payments already made stay on the booking. If the booking is picked up or cancelled
 before anyone decides, the waiting change is closed. Every request and decision is in the Activity Log.
+
+## Staff who can add clients
+
+On the Users page, an admin can tick **Can add new clients** for any staff member. That person gets
+"+ New Client" on the Clients page and "+ New client" in the New Rental form. They still can't edit or
+delete clients, and Ghana Card / phone stay masked for them afterwards. The usual rules apply (Ghana
+Card and phone required, no duplicate Ghana Cards). Switching it on or off takes effect immediately
+and is recorded in the Activity Log.

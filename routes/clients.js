@@ -2,7 +2,7 @@ const router = require('express').Router();
 // IDs in the address must be whole numbers (anything else is simply 'not found')
 router.param('id', (req, res, next, id) => /^\d{1,9}$/.test(id) ? next() : res.status(404).json({ error: 'Not found' }));
 const db     = require('../db');
-const { requireAuth, requireAdmin } = require('../middleware/auth');
+const { requireAuth, requireAdmin , requireClientAdder } = require('../middleware/auth');
 const { protectClient, isAdminRole } = require('../middleware/privacy');
 const { checkClientIds } = require('../middleware/clientRules');
 const { note, diff } = require('../middleware/activity');
@@ -43,8 +43,9 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /api/clients
-// Staff can view clients (to pick one for a rental) but only admins add, edit or delete them
-router.post('/', requireAdmin, async (req, res) => {
+// Admins add clients; so can staff given the "Can add new clients" permission.
+// Only admins edit or delete them.
+router.post('/', requireClientAdder, async (req, res) => {
   if (!String(req.body.name || '').trim()) return res.status(400).json({ error: 'Client name required' });
   const bad = checkClientIds(req.body);
   if (bad) return res.status(400).json({ error: bad });

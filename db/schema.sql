@@ -322,3 +322,8 @@ CREATE TABLE IF NOT EXISTS rental_changes (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS rental_changes_one_pending ON rental_changes (rental_id) WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS rental_changes_rental_idx ON rental_changes (rental_id, id DESC);
+
+-- ─── Extra permission: staff who may add new clients ─────────────────────────
+-- Off by default. An admin switches it on per staff member (Users page). They can add clients
+-- but still can't edit or delete them, and still see Ghana Card / phone masked afterwards.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS can_add_clients BOOLEAN NOT NULL DEFAULT FALSE;

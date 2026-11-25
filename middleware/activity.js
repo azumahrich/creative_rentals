@@ -45,13 +45,14 @@ function note(res, a) { res.locals.activity = { ...(res.locals.activity || {}), 
 // "field: old → new" for every field that actually changed
 const LABELS = { name:'Name', phone:'Phone', email:'Email', company:'Company', id_number:'ID number', ghana_card:'Ghana Card',
   notes:'Notes', joined:'Joined', serial:'Serial', category:'Category', price:'Rate/day', deposit:'Deposit',
-  total:'Quantity owned', available:'Available', role:'Role', active:'Status', username:'Username' };
+  total:'Quantity owned', available:'Available', role:'Role', active:'Status', username:'Username', can_add_clients:'Can add new clients' };
 function diff(before, after, fields) {
   const out = [];
   for (const f of fields) {
     if (!(f in after)) continue;
-    const norm = v => v === null || v === undefined || v === '' ? '' : (typeof v === 'number' || /^-?\d+(\.\d+)?$/.test(String(v)) ? String(+v) : String(v));
-    const show = v => f === 'active' ? (v === true || v === 'true' ? 'Active' : 'Disabled') : (v === null || v === undefined || v === '' ? '(blank)' : String(v));
+    const norm = v => typeof v === 'boolean' ? String(v) : v === null || v === undefined || v === '' ? '' : (typeof v === 'number' || /^-?\d+(\.\d+)?$/.test(String(v)) ? String(+v) : String(v));
+    const show = v => f === 'active' ? (v === true || v === 'true' ? 'Active' : 'Disabled') :
+                      f === 'can_add_clients' ? (v === true || v === 'true' ? 'Yes' : 'No') : (v === null || v === undefined || v === '' ? '(blank)' : String(v));
     if (norm(before[f]) !== norm(after[f])) out.push({ field: LABELS[f] || f, from: show(before[f]), to: show(after[f]) });
   }
   return out;

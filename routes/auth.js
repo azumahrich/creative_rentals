@@ -57,7 +57,7 @@ router.post('/login', async (req, res) => {
     note(res, { action: 'login', entity: 'user', entity_id: user.id,
       user: { id: user.id, username: user.username, name: user.name, role: user.role }, summary: 'Signed in' });
     const token = signToken(user);
-    res.json({ token, user: { id: user.id, username: user.username, name: user.name, role: user.role } });
+    res.json({ token, user: { id: user.id, username: user.username, name: user.name, role: user.role, can_add_clients: !!user.can_add_clients } });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Server error' });

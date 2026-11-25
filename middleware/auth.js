@@ -19,7 +19,7 @@ async function requireAuth(req, res, next) {
 
   try {
     const { rows } = await db.query(
-      'SELECT id, username, name, role FROM users WHERE id=$1 AND active', [payload.id]);
+      'SELECT id, username, name, role, can_add_clients FROM users WHERE id=$1 AND active', [payload.id]);
     if (!rows.length) return res.status(401).json({ error: 'Account disabled or removed' });
     req.user = rows[0];
     // "Last active" for the Users page (updated at most every 2 minutes)
@@ -40,6 +40,14 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+/** Admins, or staff who were given the "Can add new clients" permission — after requireAuth */
+const canAddClients = u => !!u && (isAdminRole(u.role) || (u.role === 'staff' && !!u.can_add_clients));
+function requireClientAdder(req, res, next) {
+  if (!canAddClients(req.user))
+    return res.status(403).json({ error: 'You don\'t have permission to add clients. Ask an admin to turn on "Can add new clients" for you.' });
+  next();
+}
+
 /** Super Admin only — must be used AFTER requireAuth */
 function requireSuperAdmin(req, res, next) {
   if (!req.user || req.user.role !== 'superadmin') {
@@ -57,4 +65,4 @@ function signToken(user) {
   );
 }
 
-module.exports = { requireAuth, requireAdmin, requireSuperAdmin, signToken, isAdminRole };
+module.exports = { requireAuth, requireAdmin, requireSuperAdmin, requireClientAdder, canAddClients, signToken, isAdminRole };

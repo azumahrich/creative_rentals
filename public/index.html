@@ -492,7 +492,8 @@ tr:hover td{background:rgba(255,255,255,.025)}
       <button class="modal-close" onclick="closeModal('modal-rental')">&times;</button>
     </div>
     <div class="form-group">
-      <label>Client *</label>
+      <label style="display:flex;justify-content:space-between;align-items:center">Client *
+        <button type="button" class="auth-link" id="rnt-new-client" hidden style="width:auto;margin:0;padding:0" onclick="openClientModal(null, true)">+ New client</button></label>
       <select id="rnt-client"><option value="">— select client —</option></select>
     </div>
     <div class="input-row">
@@ -666,10 +667,15 @@ tr:hover td{background:rgba(255,255,255,.025)}
     <div class="input-row">
       <div class="form-group"><label>Password *</label><input id="usr-password" type="password" placeholder="Min 6 characters"></div>
       <div class="form-group"><label>Role</label>
-        <select id="usr-role"></select>
+        <select id="usr-role" onchange="syncUserPerms()"></select>
         <div id="usr-role-note" class="text-dim" style="font-size:.75rem;margin-top:4px"></div>
       </div>
     </div>
+    <label class="mail-toggle" id="usr-perm-clients-row" style="border:0">
+      <input type="checkbox" id="usr-perm-clients">
+      <span>Can add new clients<small>Extra access for this staff member: register new clients (with Ghana Card and phone).
+        They still can't edit or delete clients, and Ghana Card / phone stay masked for them afterwards. Admins can always add clients.</small></span>
+    </label>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="closeModal('modal-user')">Cancel</button>
       <button class="btn btn-primary" onclick="saveUser()">Save User</button>
@@ -959,6 +965,12 @@ function periodText(r) {
 function rentalDays(s, e) { if (!s || !e || e <= s) return 1; return Math.round((Date.parse(e) - Date.parse(s)) / 86400000) + 1; }
 const ROLE_LABEL = { superadmin:'Super Admin', admin:'Admin', staff:'Staff' };
 function isAdmin() { return !!_currentUser && (_currentUser.role === 'admin' || _currentUser.role === 'superadmin'); }
+// Admins, or staff given the extra "Can add new clients" permission
+function canAddClients() { return isAdmin() || (!!_currentUser && _currentUser.role === 'staff' && !!_currentUser.can_add_clients); }
+// Pick up permission changes an admin made since this person signed in
+async function refreshMe() {
+  try { const { user } = await GET('/api/auth/me'); Object.assign(_currentUser, user); localStorage.setItem('cr_user', JSON.stringify(_currentUser)); } catch {}
+}
 function isSuperAdmin() { return !!_currentUser && _currentUser.role === 'superadmin'; }
 const CAT_ICON = { 'Camera':'📷', 'Cinema Camera':'🎥', 'Lens':'🔘', 'Drone':'🚁', 'Lighting':'💡', 'Audio':'🎙️',
                    'Stabilizer':'🎛️', 'Monitor/Recorder':'🖥️', 'Accessories':'🧰' };
@@ -1122,7 +1134,8 @@ let _clientEdit = null;
 
 async function renderClients() {
   const action = document.getElementById('topbar-action');
-  if (isAdmin()) {   // staff can view clients but not add, edit or delete them
+  if (!isAdmin()) await refreshMe();
+  if (canAddClients()) {   // admins, and staff with "Can add new clients" (they still can't edit or delete)
     action.textContent = '+ New Client'; action.style.display = 'flex';
     action.onclick = () => openClientModal(null);
   }
@@ -1263,8 +1276,11 @@ function filterClients(q) {
     </tr>`).join('') || '<tr><td colspan="6" class="empty">No matches</td></tr>';
 }
 
-async function openClientModal(id) {
+let _clientFromRental = false;
+async function openClientModal(id, fromRental = false) {
   _clientEdit = id;
+  _clientFromRental = !id && fromRental;
+  document.getElementById('modal-client').style.zIndex = _clientFromRental ? 1100 : '';   // sits on top of the rental form
   document.getElementById('modal-client-title').textContent = id ? 'Edit Client' : 'Add Client';
   const fields = ['name','phone','email','company','idnum','ghana'];
   fields.forEach(f => document.getElementById('cl-'+f).value = '');
@@ -1313,11 +1329,17 @@ async function saveClient() {
   if (!normGhanaCard(body.ghana_card)) { toast('Ghana Card must look like GHA-123456789-0', 'error'); document.getElementById('cl-ghana').focus(); return; }
   body.phone = normPhone(body.phone); body.ghana_card = normGhanaCard(body.ghana_card);
   try {
+    let made = null;
     if (_clientEdit) await PATCH('/api/clients/'+_clientEdit, body);
-    else await POST('/api/clients', body);
+    else made = await POST('/api/clients', body);
     closeModal('modal-client');
-    toast('Client saved');
-    renderClients();
+    toast(made ? `${made.name} added` : 'Client saved');
+    _allClients = [];
+    if (_clientFromRental && made) {             // back to the rental form, with the new client chosen
+      _clientFromRental = false;
+      await fillRentalClients(made.id);
+      calcRentalTotal();
+    } else if (_page === 'clients') renderClients();
   } catch (err) { toast(err.message, 'error'); }
 }
 
@@ -1575,13 +1597,9 @@ async function openRentalModal(edit = null) {
   document.getElementById('rnt-end').min     = today();
 
   // Populate client dropdown
-  const clients = _allClients.length ? _allClients : await GET('/api/clients');
-  _allClients = clients;
-  const sel = document.getElementById('rnt-client');
-  sel.innerHTML = '<option value="">— select client —</option>' +
-    clients.map(c => clientReady(c)
-      ? `<option value="${c.id}">${c.name} (${c.phone})</option>`
-      : `<option value="${c.id}" disabled>${c.name} — ⚠ Ghana Card / phone missing</option>`).join('');
+  if (!isAdmin()) await refreshMe();
+  document.getElementById('rnt-new-client').hidden = !canAddClients();
+  const sel = await fillRentalClients();
 
   // Always use fresh stock figures, then work out what's free on the chosen dates
   _allEquipment = await GET('/api/equipment');
@@ -1594,6 +1612,18 @@ async function openRentalModal(edit = null) {
     if (!document.querySelector('#rnt-eq-list > .eq-pick')) addEquipmentRow();
   } else addEquipmentRow();
   openModal('modal-rental');
+}
+
+async function fillRentalClients(selectId) {
+  const clients = _allClients.length ? _allClients : await GET('/api/clients');
+  _allClients = clients;
+  const sel = document.getElementById('rnt-client');
+  sel.innerHTML = '<option value="">— select client —</option>' +
+    clients.map(c => clientReady(c)
+      ? `<option value="${c.id}">${escH(c.name)} (${escH(c.phone)})</option>`
+      : `<option value="${c.id}" disabled>${escH(c.name)} — ⚠ Ghana Card / phone missing</option>`).join('');
+  if (selectId) sel.value = String(selectId);
+  return sel;
 }
 
 // How many of each item are free for the chosen dates (other bookings + equipment out)
@@ -2607,7 +2637,7 @@ async function renderUsers() {
       rows += `<tr>
         <td>${u.name}${self?' <span class="text-dim" style="font-size:.75rem">(you)</span>':''}</td>
         <td>${u.username}${u.email ? `<div class="text-dim" style="font-size:.75rem">${escH(u.email)}</div>` : ''}</td>
-        <td><span class="badge badge-${u.role}">${ROLE_LABEL[u.role]||u.role}</span></td>
+        <td><span class="badge badge-${u.role}">${ROLE_LABEL[u.role]||u.role}</span>${u.role === 'staff' && u.can_add_clients ? '<div class="text-dim" style="font-size:.75rem;margin-top:3px">+ can add clients</div>' : ''}</td>
         <td><span class="badge ${u.active?'badge-active':'badge-cancelled'}">${u.active?'Active':'Inactive'}</span></td>
         <td>${fmtDate(u.created_at)}</td>
         <td>${u.last_seen_at ? `<span title="Last sign-in: ${u.last_login_at ? fmtDateTime(u.last_login_at) : '—'}">${timeAgo(u.last_seen_at)}</span>` : '<span class="text-dim">Never</span>'}</td>
@@ -2649,6 +2679,8 @@ async function openUserModal(id) {
     : 'Only the Super Admin can create admins.';
   document.getElementById('usr-username').disabled = !!u;
   sel.value = u ? u.role : 'staff';
+  document.getElementById('usr-perm-clients').checked = !!(u && u.can_add_clients);
+  syncUserPerms();
   if (u) {
     document.getElementById('usr-name').value     = u.name;
     document.getElementById('usr-username').value = u.username;
@@ -2657,8 +2689,13 @@ async function openUserModal(id) {
   openModal('modal-user');
 }
 
+function syncUserPerms() {
+  document.getElementById('usr-perm-clients-row').hidden = document.getElementById('usr-role').value !== 'staff';
+}
+
 async function saveUser() {
   const body = {
+    can_add_clients: document.getElementById('usr-role').value === 'staff' && document.getElementById('usr-perm-clients').checked,
     name:     document.getElementById('usr-name').value.trim(),
     username: document.getElementById('usr-username').value.trim(),
     role:     document.getElementById('usr-role').value,
