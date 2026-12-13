@@ -202,7 +202,7 @@ router.get('/discount-rules', requireClient, async (req, res) => res.json(await 
 // ─── Bookings ────────────────────────────────────────────────────────────────
 async function myRentals(clientId, onlyId = null) {
   const { rows } = await db.query(
-    `SELECT id, start_date, end_date, pickup_time, return_time, days, status, source, subtotal, gross_amount,
+    `SELECT id, start_date, end_date, pickup_time, return_time, days, status, source, subtotal, gross_amount, extras,
             discount_pct, discount_amt, deposit_amt, total_paid, notes, created_at
      FROM rentals WHERE client_id=$1 ${onlyId ? 'AND id=$2' : ''} ORDER BY start_date DESC, id DESC LIMIT 200`,
     onlyId ? [clientId, onlyId] : [clientId]);

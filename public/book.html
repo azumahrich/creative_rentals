@@ -432,6 +432,7 @@ function receipt(id) {
       <p class="muted">Adum-Kumasi, Opposite Oyerepa FM &amp; Bosheba Building · 0241 334 486 | 024 816 4307</p>
       <p style="margin:10px 0"><b>${esc(ME.name)}</b><br>Pickup: ${fmtDate(r.start_date)}, ${fmtTime(r.pickup_time)}<br>Return by: ${fmtDate(r.end_date)}, ${fmtTime(r.return_time || '19:00')}</p>
       ${items}
+      ${(r.extras || []).map(x => `<div class="rl"><span>${esc(x.description)}</span><span>${ghc(x.amount)}</span></div>`).join('')}
       ${+r.discount_amt ? `<div class="rl"><span>Loyalty discount (${+r.discount_pct}%)</span><span>− ${ghc(r.discount_amt)}</span></div>` : ''}
       <div class="rl"><span>Refundable deposit</span><span>${ghc(r.deposit_amt)}</span></div>
       <div class="rl"><b>Total</b><b>${ghc(+r.subtotal + +r.deposit_amt)}</b></div>

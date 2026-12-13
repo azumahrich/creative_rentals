@@ -48,7 +48,8 @@ app.use('/api/reports',   require('./routes/reports'));
 app.use('/api/admin',     require('./routes/admin'));
 app.use('/api/activity',  require('./routes/activity'));
 app.use('/api/email',     require('./routes/email'));
-app.use('/api/portal',    require('./routes/portal'));      // client sign-up / sign-in / online booking
+app.use('/api/portal',    require('./routes/portal'));
+app.use('/api/quotes',    require('./routes/quotes'));      // Super Admin quotes      // client sign-up / sign-in / online booking
 
 // Unknown API address → JSON 404 (not the app page)
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));

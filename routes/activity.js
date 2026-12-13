@@ -20,6 +20,7 @@ const GROUPS = {
   users:     ['user_create', 'user_update', 'user_delete'],
   deletes:   ['rental_delete', 'rental_delete_request', 'rental_delete_reject', 'rental_delete_withdraw', 'payment_delete', 'client_delete', 'equipment_delete', 'user_delete', 'expense_delete', 'data_clear', 'booking_cancel'],
   emails:    ['invoice_email', 'email_test', 'email_summary', 'password_reset_request'],
+  quotes:    ['quote_create', 'quote_update', 'quote_status', 'quote_delete'],
   system:    ['data_clear', 'data_import', 'emergency_reset', 'settings_update', 'email_test', 'email_summary'],
 };
 

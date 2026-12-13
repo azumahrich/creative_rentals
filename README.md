@@ -242,3 +242,17 @@ number and a password, then book instantly when the equipment is free.
 - In the staff app online bookings show "🌐 Booked online"; staff hand them over with "Picked up" as usual.
 - Admins: Clients page → 🔑 set a new online password, 🚫/✅ switch a client's online booking off/on.
 - Everything is in the Activity Log (filter "🌐 Client page").
+
+## Quotes (Super Admin)
+
+Menu → **Quotes** (Super Admin only). Write a quotation for an existing client or a one-off name:
+equipment lines (rate filled in from your list, editable) and custom lines (transport, operator,
+delivery…), quantity and days per line, a discount (% or GH₵), a refundable deposit, "valid until",
+and notes. Totals are always worked out on the server.
+- 📄 View → **Print / PDF** or **WhatsApp** (sharing a draft marks it "Sent").
+- Mark **Accepted** / **Declined**; quotes past their date show as **Expired**; ⧉ copies a quote.
+- **Turn into booking** opens the booking form filled in from the quote (needs a client with Ghana
+  Card + phone). Availability is checked as usual; the booking keeps the quote's prices, discount,
+  deposit and custom lines ("other charges", shown on the invoice and counted in revenue), and the
+  quote is marked **Booked** with a link to it.
+- Every quote action is in the Activity Log (filter "Quotes").

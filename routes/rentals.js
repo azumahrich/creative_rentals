@@ -237,16 +237,33 @@ router.post('/', async (req, res) => {
       gross   += (item.unit_price  || 0) * (item.qty || 1) * (days || 1);
       deposit += (item.unit_deposit|| 0) * (item.qty || 1);
     }
-    // Loyalty discount on the rental charge (not the deposit)
-    const disc = discountFor(gross, await getRules(pgClient));
+    // Loyalty discount on the rental charge (not the deposit) — or, when made from a quote,
+    // the quote's own discount, deposit and other charges (Super Admin only)
+    let disc, extras = [], extrasAmt = 0, quote = null;
+    if (req.body.quote_id) {
+      if (req.user.role !== 'superadmin') { await pgClient.query('ROLLBACK'); return res.status(403).json({ error: 'Only the Super Admin can turn a quote into a booking' }); }
+      const { rows: [q] } = await pgClient.query('SELECT * FROM quotes WHERE id=$1 FOR UPDATE', [parseInt(req.body.quote_id) || 0]);
+      if (!q) { await pgClient.query('ROLLBACK'); return res.status(404).json({ error: 'Quote not found' }); }
+      if (q.status === 'converted') { await pgClient.query('ROLLBACK'); return res.status(400).json({ error: `Quote Q-${String(q.id).padStart(4, '0')} is already a booking` }); }
+      quote = q;
+      extras = (q.items || []).filter(l => !l.equipment_id).map(l => ({ description: l.description, amount: +l.amount }));
+      extrasAmt = Math.round(extras.reduce((t, l) => t + l.amount, 0) * 100) / 100;
+      const g = Math.round((gross + extrasAmt) * 100) / 100;
+      let amt = q.discount_type === 'pct' ? Math.round(g * q.discount_value) / 100 : q.discount_type === 'amount' ? Math.min(+q.discount_value, g) : 0;
+      amt = Math.round(amt * 100) / 100;
+      disc = { gross: g, amount: amt, net: Math.round((g - amt) * 100) / 100, pct: g ? Math.round(amt / g * 10000) / 100 : 0 };
+      deposit = +q.deposit;
+    } else disc = discountFor(gross, await getRules(pgClient));
 
     const { rows: [rental] } = await pgClient.query(
       `INSERT INTO rentals (client_id, start_date, end_date, days, status, subtotal, gross_amount, discount_pct, discount_amt,
-                            deposit_amt, pickup_time, return_time, notes, request_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`,
+                            deposit_amt, pickup_time, return_time, notes, request_id, extras, extras_amt, quote_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING *`,
       [client_id, start_date, end_date, days, status, disc.net, disc.gross, disc.pct, disc.amount,
-       deposit, pickup_time, RENTAL_END, notes||null, request_id]
+       deposit, pickup_time, RENTAL_END, notes||null, request_id, JSON.stringify(extras), extrasAmt, quote ? quote.id : null]
     );
+    if (quote) await pgClient.query(`UPDATE quotes SET status='converted', rental_id=$1, client_id=COALESCE(client_id,$2), updated_at=NOW() WHERE id=$3`,
+      [rental.id, client_id, quote.id]);
     for (const item of equipment) {
       await pgClient.query(
         `INSERT INTO rental_equipment (rental_id, equipment_id, qty, unit_price, unit_deposit)
@@ -260,7 +277,7 @@ router.post('/', async (req, res) => {
     const d = await describe(pgClient, rental.id);
     await pgClient.query('COMMIT');
     note(res, { action: status === 'booked' ? 'booking_create' : 'rental_create', entity: 'rental', entity_id: rental.id, client_id: d.client_id,
-      summary: `${status === 'booked' ? 'Booked' : 'Created rental'} ${d.text}` });
+      summary: `${status === 'booked' ? 'Booked' : 'Created rental'} ${d.text}${quote ? ` — from quote Q-${String(quote.id).padStart(4, '0')}` : ''}` });
     res.status(201).json(await enrichRental(rental));
   } catch (err) {
     await pgClient.query('ROLLBACK');
@@ -499,7 +516,14 @@ async function planBooking(q, rental, body) {
   const days = Math.round((Date.parse(end_date) - Date.parse(start_date)) / 86400000) + 1;
   let gross = 0, deposit = 0;
   for (const it of clean) { gross += it.unit_price * it.qty * days; deposit += it.unit_deposit * it.qty; }
-  const disc = discountFor(gross, await getRules(q));
+  // Other charges (from a quote) stay on the booking; a booking made from a quote keeps the quote's discount rate
+  const extrasAmt = +rental.extras_amt || 0;
+  gross += extrasAmt;
+  let disc;
+  if (rental.quote_id) {
+    const amount = Math.round(gross * (+rental.discount_pct || 0)) / 100;
+    disc = { gross: Math.round(gross * 100) / 100, pct: +rental.discount_pct || 0, amount, net: Math.round((gross - amount) * 100) / 100 };
+  } else disc = discountFor(gross, await getRules(q));
   const names = new Map((await q.query('SELECT id, name FROM equipment WHERE id = ANY($1::int[])', [[...wanted.keys()]])).rows.map(e => [e.id, e.name]));
   return { client_id, client_name: cl.name, start_date, end_date, pickup_time, days, notes, items: clean,
            itemsText: clean.map(i => (i.qty > 1 ? i.qty + ' × ' : '') + names.get(i.equipment_id)).join(', '),

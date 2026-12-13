@@ -341,3 +341,39 @@ CREATE TABLE IF NOT EXISTS client_accounts (
 -- Where a rental came from: 'staff' (made in the app) or 'online' (client booked it at /book)
 ALTER TABLE rentals ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'staff';
 CREATE INDEX IF NOT EXISTS rentals_client_idx ON rentals (client_id, id DESC);
+
+-- ─── Quotes (Super Admin) ────────────────────────────────────────────────────
+-- Manual quotations for clients: equipment lines or custom lines (transport, operator…), any price,
+-- optional discount and deposit. An accepted quote can be turned into a booking.
+CREATE TABLE IF NOT EXISTS quotes (
+  id              SERIAL PRIMARY KEY,
+  client_id       INTEGER REFERENCES clients(id) ON DELETE SET NULL,
+  client_name     TEXT NOT NULL,
+  client_phone    TEXT,
+  client_email    TEXT,
+  issue_date      DATE NOT NULL DEFAULT CURRENT_DATE,
+  valid_until     DATE,
+  start_date      DATE,                  -- rental period (optional)
+  end_date        DATE,
+  pickup_time     TEXT,
+  items           JSONB NOT NULL DEFAULT '[]',   -- [{equipment_id|null, description, qty, days, unit_price, unit_deposit}]
+  subtotal        NUMERIC(12,2) NOT NULL DEFAULT 0,
+  discount_type   TEXT NOT NULL DEFAULT 'none' CHECK (discount_type IN ('none','pct','amount')),
+  discount_value  NUMERIC(12,2) NOT NULL DEFAULT 0,
+  discount_amt    NUMERIC(12,2) NOT NULL DEFAULT 0,
+  deposit         NUMERIC(12,2) NOT NULL DEFAULT 0,
+  total           NUMERIC(12,2) NOT NULL DEFAULT 0,   -- after discount, without deposit
+  notes           TEXT,
+  status          TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','sent','accepted','declined','converted')),
+  rental_id       INTEGER REFERENCES rentals(id) ON DELETE SET NULL,
+  created_by      INTEGER,
+  created_by_name TEXT,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS quotes_created_idx ON quotes (id DESC);
+-- Which quote a booking came from
+ALTER TABLE rentals ADD COLUMN IF NOT EXISTS quote_id INTEGER;
+-- Other charges on a booking that aren't equipment (from a quote: transport, operator, delivery…)
+ALTER TABLE rentals ADD COLUMN IF NOT EXISTS extras     JSONB NOT NULL DEFAULT '[]';
+ALTER TABLE rentals ADD COLUMN IF NOT EXISTS extras_amt NUMERIC(12,2) NOT NULL DEFAULT 0;
