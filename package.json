@@ -1,7 +1,7 @@
 {
   "name": "creative-rentals",
   "version": "1.0.0",
-  "description": "Creative Rentals — Photography & Media Equipment Rental Management",
+  "description": "Uplink Creative Media — Photography & Media Equipment Rental Management",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

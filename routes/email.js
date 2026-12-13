@@ -55,9 +55,9 @@ router.post('/test', async (req, res) => {
   const to = String((req.body || {}).to || '').trim();
   if (!email.isEmail(to)) return res.status(400).json({ error: 'Enter a valid email address' });
   const inner = `<h2 style="margin:0 0 10px;font-size:20px">It works! ✅</h2>
-    <p style="margin:0">This test email was sent from the Creative Rentals app by ${email.esc(req.user.name)}.
+    <p style="margin:0">This test email was sent from the Uplink Creative Media app by ${email.esc(req.user.name)}.
     Invoices, reminders and the daily summary will look like this.</p>`;
-  const r = await email.send({ to, subject: 'Test email from Creative Rentals', html: email.layout('Test email', inner), kind: 'test', user_id: req.user.id });
+  const r = await email.send({ to, subject: 'Test email from Uplink Creative Media', html: email.layout('Test email', inner), kind: 'test', user_id: req.user.id });
   if (!r.ok) return res.status(400).json({ error: r.error });
   note(res, { action: 'email_test', entity: 'email', summary: `Sent a test email to ${to}` });
   res.json({ ok: true });

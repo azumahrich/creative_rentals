@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a2e">
+<title>Book Equipment — UPLINK CREATIVE MEDIA</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#1a1a2e; --card:#1e1e3a; --card2:#252542; --line:#2d2d4e; --text:#f0f0f0; --dim:#9ca3af;
+  --accent:#E8520A; --accent2:#c94308; --green:#22c55e; --red:#ef4444; --yellow:#f59e0b; --purple:#c4b5fd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;font-size:16px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+[hidden]{display:none !important}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+/* auth */
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.auth-card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px}
+.auth-card .logo{display:block;margin:0 auto 18px;background:#fff;border-radius:12px;padding:10px 14px;width:230px;max-width:100%}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border-radius:12px;padding:4px;margin-bottom:18px}
+.tabs button{border:0;background:none;padding:10px;border-radius:9px;font-weight:600;color:var(--dim);cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff}
+label{display:block;font-size:.85rem;color:var(--dim);margin:0 0 5px}
+.field{margin-bottom:14px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.hint{font-size:.78rem;color:var(--dim);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:13px 18px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+.btn:hover{background:var(--accent2)} .btn:disabled{opacity:.55;cursor:progress}
+.btn.full{width:100%} .btn.ghost{background:var(--card2);color:var(--text)} .btn.ghost:hover{background:#2f2f55}
+.btn.danger{background:transparent;color:#fca5a5;border:1px solid #7f1d1d}
+.msg{padding:10px 13px;border-radius:10px;font-size:.88rem;margin-bottom:14px}
+.msg.err{background:#7f1d1d;color:#fecaca} .msg.ok{background:#14532d;color:#bbf7d0}
+.small{font-size:.82rem;color:var(--dim)} .center{text-align:center}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.85rem;color:var(--dim)} .check input{width:auto;margin-top:3px}
+
+/* app shell */
+header.top{position:sticky;top:0;z-index:20;background:rgba(26,26,46,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:10px}
+header.top img{height:36px;background:#fff;border-radius:8px;padding:3px 7px}
+header.top .who{font-size:.85rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{padding:16px 0 120px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+nav.bottom button{background:none;border:0;padding:9px 4px 10px;color:var(--dim);font-size:.75rem;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.bottom button .i{font-size:1.25rem}
+nav.bottom button.on{color:var(--accent)}
+h1{font-size:1.35rem;margin:4px 0 12px} h2{font-size:1.05rem;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+
+/* booking */
+.dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dates .field{min-width:0}
+.dates input,.dates select{min-width:0;max-width:100%;padding:11px 10px}
+.dates .full{grid-column:1/-1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card2);color:var(--dim);border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:600;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.items{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.items{grid-template-columns:1fr 1fr}}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.item.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.item.none{opacity:.55}
+.thumb{width:76px;height:76px;flex:0 0 76px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.item .info{flex:1;min-width:0;display:flex;flex-direction:column}
+.item .name{font-weight:700;font-size:.95rem;line-height:1.25}
+.item .cat{font-size:.75rem;color:var(--dim)}
+.item .price{font-size:.88rem;margin-top:2px}.item .price b{color:var(--accent)}
+.item .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px;gap:8px}
+.free{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac}
+.free.no{background:rgba(239,68,68,.15);color:#fca5a5}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{width:34px;height:32px;border:0;background:var(--card2);font-size:1.1rem;cursor:pointer}
+.step button:disabled{opacity:.35}
+.step span{min-width:30px;text-align:center;font-weight:700}
+.add{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer}
+.add:disabled{background:var(--card2);color:var(--dim)}
+.cartbar{position:fixed;left:0;right:0;bottom:62px;z-index:25;padding:0 12px calc(8px + env(safe-area-inset-bottom))}
+.cartbar .in{max-width:696px;margin:0 auto;background:var(--accent);color:#fff;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;font-weight:700}
+.sum-row{display:flex;justify-content:space-between;padding:6px 0;font-size:.95rem}
+.sum-row.big{font-size:1.1rem;font-weight:800;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.sum-row.green{color:#86efac}
+.list-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.list-line:last-child{border:0}
+.terms{font-size:.82rem;color:var(--dim);background:var(--card2);border-radius:10px;padding:10px 12px;margin:12px 0}
+.terms li{margin:3px 0 3px 16px}
+
+/* bookings */
+.bk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.badge{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
+.b-booked{background:rgba(196,181,253,.15);color:var(--purple)} .b-active{background:rgba(232,82,10,.18);color:#fdba74}
+.b-overdue{background:rgba(239,68,68,.18);color:#fca5a5} .b-returned{background:rgba(34,197,94,.15);color:#86efac}
+.b-cancelled{background:rgba(156,163,175,.15);color:var(--dim)}
+.bk-meta{font-size:.88rem;color:var(--dim)}
+.bk-money{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.bk-money div{background:var(--card2);border-radius:10px;padding:8px 10px}
+.bk-money small{display:block;font-size:.7rem;color:var(--dim)} .bk-money b{font-size:.86rem;white-space:nowrap}
+.bk-money div{min-width:0}
+.bk-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bk-actions .btn{padding:9px 14px;font-size:.88rem}
+.empty{text-align:center;color:var(--dim);padding:30px 10px}
+
+/* sheet / modal */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .panel{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.sheet .panel{border-radius:18px}}
+.sheet .x{float:right;background:var(--card2);border:0;border-radius:50%;width:34px;height:34px;font-size:1.2rem;cursor:pointer}
+.receipt{background:#fff;color:#1d1d1f;border-radius:12px;padding:16px;margin-top:8px}
+.receipt h3{color:var(--accent);font-size:1.1rem;margin:4px 0 8px}
+.receipt .rl{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #eee;font-size:.9rem;gap:10px}
+.receipt .muted{color:#666;font-size:.82rem}
+.success{text-align:center;padding:10px 0}
+.success .tick{font-size:3rem}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:60;background:#111827;color:#fff;padding:11px 16px;border-radius:10px;font-size:.9rem;max-width:90vw;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.toast.err{background:#7f1d1d}
+footer.legal{text-align:center;font-size:.78rem;color:var(--dim);padding:18px 0}
+footer.legal a{color:var(--dim)}
+</style>
+</head>
+<body>
+
+<!-- ─── Sign in / Sign up ─────────────────────────────────────── -->
+<section id="auth" hidden>
+  <div class="auth-card">
+    <img class="logo" src="/logo.png" alt="UPLINK CREATIVE MEDIA">
+    <p class="center small" style="margin:-6px 0 16px">Book cameras, lenses, lights and audio online</p>
+    <div class="tabs"><button id="t-in" class="on" onclick="authTab('in')">Sign in</button><button id="t-up" onclick="authTab('up')">Create account</button></div>
+    <div id="auth-msg" class="msg err" hidden></div>
+
+    <form id="f-in" onsubmit="signIn(event)">
+      <div class="field"><label for="in-phone">Phone number</label><input id="in-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="024 123 4567" required></div>
+      <div class="field"><label for="in-pass">Password</label><input id="in-pass" type="password" autocomplete="current-password" required></div>
+      <button class="btn full" id="b-in">Sign in</button>
+      <p class="small center" style="margin-top:14px">Forgot your password? Call us on <a href="tel:+233241334486">0241 334 486</a> and we'll reset it.</p>
+    </form>
+
+    <form id="f-up" onsubmit="signUp(event)" hidden>
+      <div class="field"><label for="up-name">Full name *</label><input id="up-name" autocomplete="name" required></div>
+      <div class="field"><label for="up-phone">Phone number *</label><input id="up-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="024 123 4567" required>
+        <div class="hint">You'll use this to sign in.</div></div>
+      <div class="field"><label for="up-card">Ghana Card number *</label><input id="up-card" placeholder="GHA-123456789-0" autocapitalize="characters" required>
+        <div class="hint">Needed to rent equipment. Bring the card when you pick up.</div></div>
+      <div class="field"><label for="up-email">Email <span class="small">(optional — for booking confirmations)</span></label><input id="up-email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="up-pass">Password * <span class="small">(at least 6 characters)</span></label><input id="up-pass" type="password" autocomplete="new-password" required></div>
+      <div class="field"><label for="up-pass2">Type the password again *</label><input id="up-pass2" type="password" autocomplete="new-password" required></div>
+      <label class="check field"><input type="checkbox" id="up-agree" required>
+        <span>I agree to the rental terms and the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+      <button class="btn full" id="b-up">Create account</button>
+      <p class="small center" style="margin-top:12px">Rented from us before? Use the same phone number and Ghana Card and your past rentals will show up.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ─── Signed in ─────────────────────────────────────────────── -->
+<section id="app" hidden>
+  <header class="top"><div class="wrap"><img src="/logo.png" alt="UPLINK CREATIVE MEDIA"><span class="who" id="who"></span></div></header>
+  <main class="wrap" id="view"></main>
+  <div class="cartbar" id="cartbar" hidden><div class="in" onclick="openReview()"><span id="cart-count"></span><span id="cart-total"></span></div></div>
+  <nav class="bottom"><div class="wrap">
+    <button id="n-book" onclick="go('book')"><span class="i">📷</span>Book</button>
+    <button id="n-mine" onclick="go('mine')"><span class="i">🗓️</span>My bookings</button>
+    <button id="n-acct" onclick="go('acct')"><span class="i">👤</span>Account</button>
+  </div></nav>
+</section>
+
+<div id="sheet" class="sheet" hidden onclick="if(event.target===this)closeSheet()"><div class="panel" id="sheet-body"></div></div>
+
+<script>
+// ─── Basics ──────────────────────────────────────────────────────────────────
+const API = '/api/portal';
+let TOKEN = null, ME = null;
+try { TOKEN = localStorage.getItem('ucm_client_token'); } catch {}
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const ghc = n => 'GH₵ ' + (+n || 0).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ref = id => '#R-' + String(id).padStart(4, '0');
+const $ = id => document.getElementById(id);
+const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Accra' });
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const fmtDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fmtTime = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return t || ''; const h = +m[1]; return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`; };
+const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+const PICKUP_TIMES = []; for (let m = 6 * 60; m < 19 * 60; m += 30) PICKUP_TIMES.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+const ICON = { camera:'📷', cameras:'📷', lens:'🔭', lenses:'🔭', lighting:'💡', light:'💡', audio:'🎙️', drone:'🚁', drones:'🚁', stabilizer:'🎥', stabilizers:'🎥', monitor:'🖥️', monitors:'🖥️', accessories:'🧰' };
+const iconFor = c => ICON[String(c || '').toLowerCase()] || ICON[String(c || '').toLowerCase().replace(/s$/, '')] || '📦';
+
+function toast(msg, err) {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+}
+const inFlight = new Map();
+function api(method, path, body) {
+  const key = method + path + (body ? JSON.stringify(body) : '');
+  if (method !== 'GET' && inFlight.has(key)) return inFlight.get(key);     // ignore double taps
+  const p = (async () => {
+    let r;
+    try { r = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', ...(TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
+    catch { throw new Error('No internet connection — check it and try again'); }
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && TOKEN && !path.startsWith('/login')) { signOut(true); throw new Error(j.error || 'Please sign in again'); }
+    if (!r.ok) throw new Error(j.error || 'Something went wrong');
+    return j;
+  })();
+  if (method !== 'GET') { inFlight.set(key, p); p.finally(() => inFlight.delete(key)).catch(() => {}); }
+  return p;
+}
+async function busy(btn, fn) { btn.disabled = true; try { return await fn(); } finally { btn.disabled = false; } }
+
+// ─── Sign in / up ────────────────────────────────────────────────────────────
+function authTab(t) {
+  $('t-in').classList.toggle('on', t === 'in'); $('t-up').classList.toggle('on', t === 'up');
+  $('f-in').hidden = t !== 'in'; $('f-up').hidden = t !== 'up'; authMsg('');
+}
+function authMsg(m, ok) { const e = $('auth-msg'); e.hidden = !m; e.textContent = m || ''; e.className = 'msg ' + (ok ? 'ok' : 'err'); }
+function saveToken(t) { TOKEN = t; try { localStorage.setItem('ucm_client_token', t); } catch {} }
+async function signIn(e) {
+  e.preventDefault();
+  await busy($('b-in'), async () => {
+    try { const r = await api('POST', '/login', { phone: $('in-phone').value, password: $('in-pass').value }); saveToken(r.token); ME = r.client; start(); }
+    catch (err) { authMsg(err.message); }
+  });
+}
+async function signUp(e) {
+  e.preventDefault();
+  if ($('up-pass').value !== $('up-pass2').value) { authMsg('The two passwords do not match'); return; }
+  await busy($('b-up'), async () => {
+    try {
+      const r = await api('POST', '/signup', { name: $('up-name').value, phone: $('up-phone').value, ghana_card: $('up-card').value,
+        email: $('up-email').value, password: $('up-pass').value });
+      saveToken(r.token); ME = r.client; start(); toast('Welcome, ' + ME.name.split(' ')[0] + '! Your account is ready.');
+    } catch (err) { authMsg(err.message); }
+  });
+}
+function signOut(expired) {
+  TOKEN = null; ME = null; try { localStorage.removeItem('ucm_client_token'); } catch {}
+  cart.clear(); $('app').hidden = true; $('auth').hidden = false; authTab('in');
+  if (expired === true) authMsg('Please sign in again.');
+}
+
+// ─── App ─────────────────────────────────────────────────────────────────────
+let EQUIP = [], FREE = {}, RULES = null, cat = '', search = '';
+const book = { start: '', end: '', pickup: '10:00', notes: '' };
+const cart = new Map();       // equipmentId → qty
+let reqId = newId();
+
+async function start() {
+  $('auth').hidden = true; $('app').hidden = false;
+  try { ME = await api('GET', '/me'); } catch { return; }
+  $('who').textContent = 'Hi, ' + ME.name.split(' ')[0];
+  if (!book.start) { book.start = addDays(todayStr(), 1); book.end = book.start; }
+  go(location.hash === '#mine' ? 'mine' : location.hash === '#account' ? 'acct' : 'book');
+}
+function go(tab) {
+  ['book','mine','acct'].forEach(t => $('n-' + t).classList.toggle('on', t === tab));
+  history.replaceState(null, '', tab === 'book' ? '#book' : tab === 'mine' ? '#mine' : '#account');
+  window.scrollTo(0, 0);
+  if (tab === 'book') renderBook(); else { $('cartbar').hidden = true; tab === 'mine' ? renderMine() : renderAcct(); }
+}
+
+// ── Book ──
+function days() { return Math.round((Date.parse(book.end) - Date.parse(book.start)) / 86400000) + 1; }
+function discount(gross) {
+  const r = RULES, g = Math.round(gross * 100) / 100;
+  if (!r || !r.enabled || g <= 0 || g < +(r.min_amount || 0)) return { pct: 0, amount: 0, net: g };
+  const pct = g <= +r.threshold ? +r.low_pct : +r.high_pct, amount = Math.round(g * pct) / 100;
+  return { pct, amount, net: Math.round((g - amount) * 100) / 100 };
+}
+function totals() {
+  let gross = 0, deposit = 0, n = 0;
+  for (const [id, q] of cart) { const e = EQUIP.find(x => x.id === id); if (!e) continue; gross += +e.price * q * days(); deposit += +e.deposit * q; n += q; }
+  const d = discount(gross);
+  return { gross, deposit, n, ...d, due: d.net + deposit };
+}
+async function renderBook() {
+  const v = $('view');
+  if (!EQUIP.length) {
+    v.innerHTML = '<div class="empty">Loading equipment…</div>';
+    try { [EQUIP, RULES] = await Promise.all([api('GET', '/equipment'), api('GET', '/discount-rules')]); }
+    catch (err) { v.innerHTML = `<div class="empty">${esc(err.message)}<br><br><button class="btn ghost" onclick="renderBook()">Try again</button></div>`; return; }
+  }
+  const t = todayStr();
+  v.innerHTML = `
+    <h1>Book equipment</h1>
+    <div class="card">
+      <h2>1 · When do you need it?</h2>
+      <div class="dates">
+        <div class="field"><label for="d-start">Pickup date</label><input id="d-start" type="date" min="${t}" value="${book.start}" onchange="setDates()"></div>
+        <div class="field"><label for="d-end">Return date</label><input id="d-end" type="date" min="${book.start}" value="${book.end}" onchange="setDates()"></div>
+        <div class="field"><label for="d-time">Pickup time</label><select id="d-time" onchange="book.pickup=this.value">${PICKUP_TIMES.map(x => `<option value="${x}"${x === book.pickup ? ' selected' : ''}>${fmtTime(x)}</option>`).join('')}</select></div>
+        <div class="field"><label>Return by</label><input value="7:00 PM" disabled></div>
+      </div>
+      <p class="small" id="d-note"></p>
+    </div>
+    <h2 style="margin-top:6px">2 · Choose your equipment</h2>
+    <input id="q" type="search" placeholder="Search cameras, lenses, lights…" value="${esc(search)}" oninput="search=this.value;drawItems()" style="margin-bottom:10px">
+    <div class="chips" id="chips"></div>
+    <div class="items" id="items"></div>
+    <footer class="legal">Prices per day · Deposit refunded after return · <a href="/privacy" target="_blank">Privacy</a></footer>`;
+  drawChips();
+  await loadFree();
+}
+function drawChips() {
+  const cats = [...new Set(EQUIP.map(e => e.category))];
+  $('chips').innerHTML = `<button class="chip${cat ? '' : ' on'}" data-c="">All</button>` +
+    cats.map(c => `<button class="chip${c === cat ? ' on' : ''}" data-c="${esc(c)}">${iconFor(c)} ${esc(c)}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => setCat(b.dataset.c));
+}
+function setCat(c) { cat = c; drawChips(); drawItems(); }
+async function setDates() {
+  let s = $('d-start').value, e = $('d-end').value;
+  if (s && s < todayStr()) s = todayStr();
+  if (!e || e < s) e = s;
+  book.start = s; book.end = e; $('d-start').value = s; $('d-end').value = e; $('d-end').min = s;
+  reqId = newId();
+  await loadFree();
+}
+async function loadFree() {
+  const n = days();
+  $('d-note').textContent = `${n} day${n === 1 ? '' : 's'} · pickup ${fmtDate(book.start)}, return by 7:00 PM on ${fmtDate(book.end)}`;
+  try { FREE = (await api('GET', `/availability?from=${book.start}&to=${book.end}`)).free; } catch (err) { toast(err.message, true); FREE = {}; }
+  for (const [id, q] of [...cart]) { const f = FREE[id] || 0; if (f <= 0) cart.delete(id); else if (q > f) cart.set(id, f); }
+  drawItems();
+}
+function drawItems() {
+  const q = search.trim().toLowerCase();
+  const list = EQUIP.filter(e => (!cat || e.category === cat) && (!q || (e.name + ' ' + e.category).toLowerCase().includes(q)));
+  $('items').innerHTML = list.map(e => {
+    const f = FREE[e.id] || 0, inCart = cart.get(e.id) || 0;
+    return `<div class="item${inCart ? ' sel' : ''}${f ? '' : ' none'}">
+      <div class="thumb">${e.has_photo ? `<img loading="lazy" src="/api/equipment/${e.id}/photo?v=${e.photo_v}" alt="">` : iconFor(e.category)}</div>
+      <div class="info">
+        <div class="name">${esc(e.name)}</div><div class="cat">${esc(e.category)}</div>
+        <div class="price"><b>${ghc(e.price)}</b>/day · deposit ${ghc(e.deposit)}</div>
+        <div class="row">
+          <span class="free${f ? '' : ' no'}">${f ? f + ' free' : 'Booked'}</span>
+          ${inCart ? `<div class="step"><button onclick="qty(${e.id},-1)" aria-label="Fewer">−</button><span>${inCart}</span><button onclick="qty(${e.id},1)" ${inCart >= f ? 'disabled' : ''} aria-label="More">+</button></div>`
+                   : `<button class="add" onclick="qty(${e.id},1)" ${f ? '' : 'disabled'}>Add</button>`}
+        </div>
+      </div></div>`;
+  }).join('') || '<div class="empty">Nothing matches your search.</div>';
+  drawCart();
+}
+function qty(id, d) {
+  const f = FREE[id] || 0, n = Math.max(0, Math.min(f, (cart.get(id) || 0) + d));
+  n ? cart.set(id, n) : cart.delete(id); reqId = newId(); drawItems();
+}
+function drawCart() {
+  const t = totals();
+  $('cartbar').hidden = !t.n;
+  $('cart-count').textContent = `${t.n} item${t.n === 1 ? '' : 's'} · Review booking`;
+  $('cart-total').textContent = ghc(t.net);
+}
+function openReview() {
+  const t = totals(), n = days();
+  const lines = [...cart].map(([id, q]) => { const e = EQUIP.find(x => x.id === id);
+    return `<div class="list-line"><span>${q > 1 ? q + ' × ' : ''}${esc(e.name)}</span><span>${ghc(e.price * q * n)}</span></div>`; }).join('');
+  openSheet(`
+    <button class="x" onclick="closeSheet()" aria-label="Close">×</button>
+    <h1>Review your booking</h1>
+    <p class="small">Pickup <b>${fmtDate(book.start)}, ${fmtTime(book.pickup)}</b><br>Return by <b>${fmtDate(book.end)}, 7:00 PM</b> · ${n} day${n === 1 ? '' : 's'}</p>
+    <div style="margin:12px 0">${lines}</div>
+    <div class="sum-row"><span>Rental (${n} day${n === 1 ? '' : 's'})</span><span>${ghc(t.gross)}</span></div>
+    ${t.amount ? `<div class="sum-row green"><span>Loyalty discount (${t.pct}%)</span><span>− ${ghc(t.amount)}</span></div>` : ''}
+    <div class="sum-row"><span>Refundable deposit</span><span>${ghc(t.deposit)}</span></div>
+    <div class="sum-row big"><span>To pay at pickup</span><span>${ghc(t.due)}</span></div>
+    <div class="field" style="margin-top:12px"><label for="r-notes">Note for us (optional)</label><textarea id="r-notes" rows="2" maxlength="500" placeholder="e.g. Shooting a wedding in Ejisu">${esc(book.notes)}</textarea></div>
+    <div class="terms"><b>Before you book</b><ul>
+      <li>Bring your Ghana Card when you pick up.</li>
+      <li>Pay the rental and refundable deposit at pickup (cash or Mobile Money).</li>
+      <li>Return everything by 7:00 PM on the return date. Late returns cost extra.</li>
+      <li>You can cancel here any time before pickup.</li></ul></div>
+    <button class="btn full" id="b-confirm" onclick="confirmBooking()">Confirm booking</button>`);
+}
+async function confirmBooking() {
+  book.notes = $('r-notes').value;
+  await busy($('b-confirm'), async () => {
+    try {
+      const r = await api('POST', '/bookings', { request_id: reqId, rental_date: book.start, return_date: book.end, pickup_time: book.pickup,
+        notes: book.notes, equipment: [...cart].map(([equipment_id, qty]) => ({ equipment_id, qty })) });
+      cart.clear(); reqId = newId(); book.notes = '';
+      openSheet(`<div class="success"><div class="tick">✅</div><h1>Booking confirmed</h1>
+        <p>Your booking number is <b style="font-size:1.2rem;color:var(--accent)">${ref(r.id)}</b></p>
+        <p class="small" style="margin:10px 0 16px">Pick up on <b>${fmtDate(r.start_date)} at ${fmtTime(r.pickup_time)}</b> at our shop in Adum-Kumasi,
+        opposite Oyerepa FM. Bring your Ghana Card. Amount to pay at pickup: <b>${ghc(+r.subtotal + +r.deposit_amt)}</b>.</p>
+        <button class="btn full" onclick="closeSheet();go('mine')">See my bookings</button>
+        <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet();renderBook()">Book something else</button></div>`);
+    } catch (err) {
+      toast(err.message, true);
+      if (/booked|free/i.test(err.message)) { closeSheet(); await loadFree(); }
+    }
+  });
+}
+
+// ── My bookings ──
+const STATUS = { booked: 'Booked', active: 'Picked up', overdue: 'Overdue', returned: 'Returned', cancelled: 'Cancelled' };
+let MINE = [];
+async function renderMine() {
+  const v = $('view'); v.innerHTML = '<h1>My bookings</h1><div class="empty">Loading…</div>';
+  try { MINE = await api('GET', '/bookings'); } catch (err) { v.innerHTML = `<h1>My bookings</h1><div class="empty">${esc(err.message)}</div>`; return; }
+  const upcoming = MINE.filter(r => ['booked','active','overdue'].includes(r.status)), past = MINE.filter(r => !upcoming.includes(r));
+  const card = r => {
+    const bal = +r.subtotal + +r.deposit_amt - +r.total_paid;
+    const items = r.equipment.map(e => (e.qty > 1 ? e.qty + ' × ' : '') + e.name).join(', ');
+    return `<div class="card">
+      <div class="bk-head"><div><b>${ref(r.id)}</b><div class="bk-meta">${r.start_date === r.end_date ? fmtDate(r.start_date) : fmtDate(r.start_date) + ' → ' + fmtDate(r.end_date)}</div></div>
+        <span class="badge b-${r.status}">${STATUS[r.status] || r.status}</span></div>
+      <div class="bk-meta">Pickup ${fmtTime(r.pickup_time)} · return by ${fmtTime(r.return_time || '19:00')}</div>
+      <div style="margin-top:6px;font-size:.92rem">${esc(items)}</div>
+      ${r.status === 'cancelled' ? '' : `<div class="bk-money"><div><small>Total</small><b>${ghc(+r.subtotal + +r.deposit_amt)}</b></div><div><small>Paid</small><b>${ghc(r.total_paid)}</b></div><div><small>Balance</small><b style="color:${bal > 0 ? 'var(--accent)' : 'var(--green)'}">${ghc(bal)}</b></div></div>`}
+      <div class="bk-actions"><button class="btn ghost" onclick="receipt(${r.id})">📄 Details</button>
+        ${r.status === 'booked' ? `<button class="btn danger" onclick="cancelBooking(${r.id})">Cancel booking</button>` : ''}</div>
+    </div>`;
+  };
+  v.innerHTML = `<h1>My bookings</h1>
+    ${upcoming.length ? upcoming.map(card).join('') : `<div class="card empty">No upcoming bookings.<br><br><button class="btn" onclick="go('book')">Book equipment</button></div>`}
+    ${past.length ? `<h2 style="margin-top:18px">Past</h2>${past.map(card).join('')}` : ''}`;
+}
+function receipt(id) {
+  const r = MINE.find(x => x.id === id); if (!r) return;
+  const items = r.equipment.map(e => `<div class="rl"><span>${e.qty > 1 ? e.qty + ' × ' : ''}${esc(e.name)}<br><span class="muted">${ghc(e.unit_price)}/day × ${r.days} day${r.days == 1 ? '' : 's'}</span></span><span>${ghc(e.unit_price * e.qty * r.days)}</span></div>`).join('');
+  const pays = r.payments.map(p => `<div class="rl"><span class="muted">${new Date(p.paid_at).toLocaleDateString('en-GB')} · ${esc(p.method.replace('_', ' '))}</span><span>${ghc(p.amount)}</span></div>`).join('');
+  openSheet(`<button class="x" onclick="closeSheet()" aria-label="Close">×</button><h1>${ref(r.id)}</h1>
+    <div class="receipt"><img src="/logo.png" alt="" style="height:44px"><h3>${r.status === 'booked' ? 'BOOKING CONFIRMATION' : 'RENTAL RECEIPT'}</h3>
+      <p class="muted">Adum-Kumasi, Opposite Oyerepa FM &amp; Bosheba Building · 0241 334 486 | 024 816 4307</p>
+      <p style="margin:10px 0"><b>${esc(ME.name)}</b><br>Pickup: ${fmtDate(r.start_date)}, ${fmtTime(r.pickup_time)}<br>Return by: ${fmtDate(r.end_date)}, ${fmtTime(r.return_time || '19:00')}</p>
+      ${items}
+      ${+r.discount_amt ? `<div class="rl"><span>Loyalty discount (${+r.discount_pct}%)</span><span>− ${ghc(r.discount_amt)}</span></div>` : ''}
+      <div class="rl"><span>Refundable deposit</span><span>${ghc(r.deposit_amt)}</span></div>
+      <div class="rl"><b>Total</b><b>${ghc(+r.subtotal + +r.deposit_amt)}</b></div>
+      ${pays ? '<p class="muted" style="margin-top:8px">Payments</p>' + pays : ''}
+      <div class="rl"><b>Balance</b><b style="color:#E8520A">${ghc(+r.subtotal + +r.deposit_amt - +r.total_paid)}</b></div>
+      <p class="muted" style="margin-top:8px">Status: ${STATUS[r.status] || r.status}</p></div>`);
+}
+async function cancelBooking(id) {
+  const r = MINE.find(x => x.id === id);
+  if (!confirm(`Cancel booking ${ref(id)}?${+r.total_paid ? `\n\nYou have paid ${ghc(r.total_paid)} on it — please call us about a refund.` : ''}`)) return;
+  try { await api('POST', `/bookings/${id}/cancel`); toast('Booking cancelled'); renderMine(); } catch (err) { toast(err.message, true); }
+}
+
+// ── Account ──
+function renderAcct() {
+  $('view').innerHTML = `<h1>My account</h1>
+    <div class="card">
+      <div class="list-line"><span class="small">Name</span><b>${esc(ME.name)}</b></div>
+      <div class="list-line"><span class="small">Phone</span><b>${esc(ME.phone)}</b></div>
+      <div class="list-line"><span class="small">Ghana Card</span><b>${esc(ME.ghana_card || '—')}</b></div>
+      <p class="small" style="margin-top:8px">To change your name, phone or Ghana Card, call us on <a href="tel:+233241334486">0241 334 486</a>.</p>
+    </div>
+    <div class="card"><h2>Email</h2>
+      <div class="field"><input id="a-email" type="email" value="${esc(ME.email || '')}" placeholder="you@example.com"><div class="hint">For booking confirmations.</div></div>
+      <button class="btn ghost" id="b-email" onclick="saveEmail()">Save email</button></div>
+    <div class="card"><h2>Change password</h2>
+      <div class="field"><label for="a-cur">Current password</label><input id="a-cur" type="password" autocomplete="current-password"></div>
+      <div class="field"><label for="a-new">New password</label><input id="a-new" type="password" autocomplete="new-password"></div>
+      <button class="btn ghost" id="b-pass" onclick="savePass()">Change password</button></div>
+    <button class="btn danger full" onclick="signOut()">Sign out</button>
+    <footer class="legal"><a href="/privacy" target="_blank">Privacy Policy</a> · <a href="/delete-account" target="_blank">Delete my account</a></footer>`;
+}
+async function saveEmail() {
+  await busy($('b-email'), async () => {
+    try { await api('PATCH', '/me', { email: $('a-email').value }); ME.email = $('a-email').value.trim().toLowerCase() || null; toast('Email saved'); }
+    catch (err) { toast(err.message, true); }
+  });
+}
+async function savePass() {
+  await busy($('b-pass'), async () => {
+    try { const r = await api('PATCH', '/me', { current_password: $('a-cur').value, new_password: $('a-new').value });
+      saveToken(r.token); $('a-cur').value = $('a-new').value = ''; toast('Password changed'); }
+    catch (err) { toast(err.message, true); }
+  });
+}
+
+// ── Sheet ──
+function openSheet(html) { $('sheet-body').innerHTML = html; $('sheet').hidden = false; document.body.style.overflow = 'hidden'; }
+function closeSheet() { $('sheet').hidden = true; document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+// ── Start ──
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if (TOKEN) start(); else { $('auth').hidden = false; if (location.hash === '#signup') authTab('up'); }
+</script>
+</body>
+</html>

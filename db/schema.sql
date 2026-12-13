@@ -1,4 +1,4 @@
--- Creative Rentals — PostgreSQL schema
+-- Uplink Creative Media (rental app) — PostgreSQL schema
 -- Run once: psql -d creative_rentals -f db/schema.sql
 
 -- ─── Extensions ──────────────────────────────────────────────────────────────
@@ -327,3 +327,17 @@ CREATE INDEX IF NOT EXISTS rental_changes_rental_idx ON rental_changes (rental_i
 -- Off by default. An admin switches it on per staff member (Users page). They can add clients
 -- but still can't edit or delete them, and still see Ghana Card / phone masked afterwards.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS can_add_clients BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- ─── Client portal (clients sign up / sign in at /book and book online) ──────
+-- One online account per client record. Clients sign in with their phone number + password.
+CREATE TABLE IF NOT EXISTS client_accounts (
+  client_id      INTEGER PRIMARY KEY REFERENCES clients(id) ON DELETE CASCADE,
+  password       TEXT NOT NULL,                 -- bcrypt hash
+  active         BOOLEAN NOT NULL DEFAULT TRUE, -- admins can switch online access off
+  token_version  INTEGER NOT NULL DEFAULT 0,    -- bumped on password reset / switch-off → signs the client out everywhere
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_login_at  TIMESTAMPTZ
+);
+-- Where a rental came from: 'staff' (made in the app) or 'online' (client booked it at /book)
+ALTER TABLE rentals ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'staff';
+CREATE INDEX IF NOT EXISTS rentals_client_idx ON rentals (client_id, id DESC);

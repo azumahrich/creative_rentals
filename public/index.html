@@ -7,11 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Creative Rentals">
+<meta name="apple-mobile-web-app-title" content="Uplink Media">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Creative Rentals</title>
+<title>UPLINK CREATIVE MEDIA</title>
 <style>
 /* ─── CSS Variables ─────────────────────────────────── */
 :root {
@@ -30,6 +30,10 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--primary);color
 .auth-box img{display:block;margin:0 auto 24px;background:#fff;border-radius:12px;padding:10px 14px;width:240px;max-width:100%;height:auto}
 .auth-box h2{text-align:center;font-size:1.3rem;margin-bottom:24px;color:var(--text-dim)}
 .auth-error{background:#7f1d1d;color:#fca5a5;padding:10px 14px;border-radius:8px;font-size:.87rem;margin-bottom:16px;display:none}
+.online-tag{margin-top:4px;font-size:.72rem;color:#93c5fd;font-weight:600}
+.online-tag.off{color:var(--text-dim)}
+.client-link{display:block;margin:16px 0 0;text-align:center;padding:11px;border:1px dashed var(--border);border-radius:10px;color:var(--text);text-decoration:none;font-size:.88rem}
+.client-link b{color:var(--accent)}
 .del-req{margin-top:6px;font-size:.74rem;color:#fbbf24;line-height:1.35}
 .del-req span{color:var(--text-dim)}
 .chg-req{margin-top:6px;font-size:.74rem;color:#93c5fd;line-height:1.35}
@@ -39,6 +43,8 @@ tr.row-del-req{background:rgba(234,179,8,.06)}
 .del-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.4);padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:.9rem}
 .is-busy{opacity:.6;cursor:progress}
 .auth-ok{background:#14532d;color:#bbf7d0;padding:10px 14px;border-radius:8px;font-size:.87rem;margin-bottom:16px;line-height:1.45}
+.auth-legal{margin:18px 0 0;text-align:center;font-size:.78rem;color:var(--text-dim)}
+.auth-legal a{color:var(--text-dim)}
 .auth-link{display:block;margin-top:14px;text-align:center;font-size:.87rem;color:var(--accent);background:none;border:0;cursor:pointer;width:100%}
 .auth-link:hover{text-decoration:underline}
 [hidden]{display:none !important}
@@ -301,7 +307,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
 <!-- ── Auth Screen ──────────────────────────────────────────────────────── -->
 <div id="auth-screen">
   <div class="auth-box">
-    <img id="auth-logo" src="/logo.png" alt="Creative Rentals">
+    <img id="auth-logo" src="/logo.png" alt="Uplink Creative Media">
     <h2>Sign in to your account</h2>
     <div class="auth-error" id="auth-error"></div>
     <form id="login-form" onsubmit="doLogin(event)">
@@ -329,6 +335,8 @@ tr:hover td{background:rgba(255,255,255,.025)}
       <button type="submit" class="btn btn-primary w-full" id="reset-btn">Save new password</button>
       <button type="button" class="auth-link" onclick="showAuthPanel('login')">← Back to sign in</button>
     </form>
+    <a class="client-link" href="/book">Are you a client? <b>Book equipment online →</b></a>
+    <p class="auth-legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="/delete-account" target="_blank" rel="noopener">Delete account</a></p>
   </div>
 </div>
 
@@ -337,7 +345,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
   <!-- Sidebar -->
   <nav id="sidebar">
     <div class="sidebar-logo">
-      <img id="sidebar-logo" src="/logo.png" alt="Creative Rentals">
+      <img id="sidebar-logo" src="/logo.png" alt="Uplink Creative Media">
     </div>
     <div class="nav-section">
       <div class="nav-label">Main</div>
@@ -1060,7 +1068,7 @@ async function renderDashboard() {
       const due = r.start_date <= t;
       return `<tr>
         <td>#R-${String(r.id).padStart(4,'0')}</td>
-        <td>${escH(r.client_name||'—')}</td>
+        <td>${escH(r.client_name||'—')}${r.source === 'online' ? '<div class="online-tag">🌐 Booked online</div>' : ''}</td>
         <td>${escH((r.equipment||[]).map(e => e.qty>1 ? e.qty+' × '+e.name : e.name).join(', '))}</td>
         <td>${due ? '<strong class="text-accent">Today</strong>' : fmtDate(r.start_date)}, ${fmtTime(pickupOf(r))}</td>
         <td><div class="flex gap-2">
@@ -1091,7 +1099,7 @@ async function renderDashboard() {
         <div class="stat-card"><div class="stat-label">Active Rentals</div><div class="stat-value text-accent">${stats.active_rentals}</div></div>
         <div class="stat-card" style="cursor:pointer" onclick="showRentals('overdue')"><div class="stat-label">Overdue</div><div class="stat-value text-red">${stats.overdue_rentals}</div><div class="stat-sub">tap to see them</div></div>
         <div class="stat-card"><div class="stat-label">Pickups Today</div><div class="stat-value" style="color:#c4b5fd">${stats.pickups_today||0}</div><div class="stat-sub">bookings to hand over</div></div>
-        <div class="stat-card" style="cursor:pointer" onclick="showRentals('booked')"><div class="stat-label">Booked Ahead</div><div class="stat-value" style="color:#c4b5fd">${stats.booked_rentals||0}</div>${+stats.missed_bookings ? `<div class="stat-sub" style="color:#fbbf24">${stats.missed_bookings} never picked up</div>` : ''}</div>
+        <div class="stat-card" style="cursor:pointer" onclick="showRentals('booked')"><div class="stat-label">Booked Ahead</div><div class="stat-value" style="color:#c4b5fd">${stats.booked_rentals||0}</div>${+stats.missed_bookings ? `<div class="stat-sub" style="color:#fbbf24">${stats.missed_bookings} never picked up</div>` : ''}${+stats.online_7d ? `<div class="stat-sub" style="color:#93c5fd">🌐 ${stats.online_7d} booked online this week</div>` : ''}</div>
         <div class="stat-card"><div class="stat-label">Total Clients</div><div class="stat-value">${stats.total_clients}</div></div>
         <div class="stat-card"><div class="stat-label">Equipment Items</div><div class="stat-value">${stats.total_equipment}</div></div>
         ${isAdmin() ? `<div class="stat-card"><div class="stat-label">This Month Revenue</div><div class="stat-value text-green">${ghc(stats.month_revenue)}</div><div class="stat-sub">collected (excl. cancelled)</div></div>
@@ -1143,15 +1151,7 @@ async function renderClients() {
   try {
     const clients = await GET('/api/clients');
     let rows = '';
-    clients.forEach(c => {
-      rows += `<tr>
-        <td>${c.name}</td>
-        <td>${c.phone||MISSING}</td>
-        <td>${c.email||'—'}</td>
-        <td>${c.ghana_card||MISSING}</td>
-        <td>${fmtDate(c.joined)}</td>
-        <td>${clientActions(c)}</td>
-      </tr>`;
+    clients.forEach(c => { rows += clientRow(c);
     });
 
     document.getElementById('page-content').innerHTML = `
@@ -1178,6 +1178,8 @@ function clientActions(c) {
   return `<div class="flex gap-2">
     ${isSuperAdmin() ? `<button class="btn-icon btn-sm" title="History" onclick="showClientHistory(${c.id})">🕘</button>` : ''}
     <button class="btn-icon btn-sm" title="Edit" onclick="openClientModal(${c.id})">✏️</button>
+    ${c.online_account ? `<button class="btn-icon btn-sm" title="Set a new online password" onclick="clientOnline(${c.id},'password')">🔑</button>
+      <button class="btn-icon btn-sm" title="${c.online_active ? 'Switch off online booking' : 'Switch on online booking'}" onclick="clientOnline(${c.id},'${c.online_active ? 'off' : 'on'}')">${c.online_active ? '🚫' : '✅'}</button>` : ''}
     <button class="btn-icon btn-sm" title="Delete" onclick="deleteClient(${c.id},'${c.name.replace(/'/g,"\\'")}')">🗑️</button>
   </div>`;
 }
@@ -1268,12 +1270,33 @@ function filterClients(q) {
     (c.company||'').toLowerCase().includes(q) ||
     (isAdmin() && ((c.phone||'').toLowerCase().includes(q) || (c.ghana_card||'').toLowerCase().includes(q)))
   );
-  document.getElementById('clients-tbody').innerHTML = rows.map(c => `
-    <tr>
-      <td>${c.name}</td><td>${c.phone||MISSING}</td><td>${c.email||'—'}</td>
-      <td>${c.ghana_card||MISSING}</td><td>${fmtDate(c.joined)}</td>
-      <td>${clientActions(c)}</td>
-    </tr>`).join('') || '<tr><td colspan="6" class="empty">No matches</td></tr>';
+  document.getElementById('clients-tbody').innerHTML = rows.map(clientRow).join('') || '<tr><td colspan="6" class="empty">No matches</td></tr>';
+}
+function clientRow(c) {
+  const online = c.online_account
+    ? `<div class="online-tag${c.online_active ? '' : ' off'}" title="${c.online_last_login ? 'Last signed in ' + escH(fmtDateTime(c.online_last_login)) : ''}">🌐 ${c.online_active ? 'Books online' : 'Online access off'}</div>` : '';
+  return `<tr>
+    <td data-label="Name">${escH(c.name)}${online}</td><td data-label="Phone">${c.phone ? escH(c.phone) : MISSING}</td><td data-label="Email">${escH(c.email||'—')}</td>
+    <td data-label="Ghana Card">${c.ghana_card ? escH(c.ghana_card) : MISSING}</td><td data-label="Joined">${fmtDate(c.joined)}</td>
+    <td data-label="">${clientActions(c)}</td>
+  </tr>`;
+}
+// Admins: switch a client's online booking access on/off, or set them a new password
+async function clientOnline(id, what) {
+  const c = _allClients.find(x => x.id === id) || {};
+  let body;
+  if (what === 'password') {
+    const p = prompt(`Set a new password for ${c.name}'s online account (at least 6 characters).\nTell them the new password — they sign in at /book with their phone number.`);
+    if (p === null) return;
+    if (p.length < 6) { toast('Password must be at least 6 characters', 'error'); return; }
+    body = { password: p };
+  } else {
+    const on = what === 'on';
+    if (!confirm(on ? `Switch online booking back on for ${c.name}?` : `Switch off online booking for ${c.name}? They will be signed out and can't book online until you switch it back on.`)) return;
+    body = { active: on };
+  }
+  try { await PATCH(`/api/clients/${id}/online`, body); toast(body.password ? 'New password set' : body.active ? 'Online booking switched on' : 'Online booking switched off'); renderClients(); }
+  catch (err) { toast(err.message, 'error'); }
 }
 
 let _clientFromRental = false;
@@ -1514,7 +1537,7 @@ function rentalRow(r) {
     <td data-label="Client">${escH(r.client_name||'—')}</td>
     <td data-label="Equipment">${escH(items||'—')}</td>
     <td data-label="Dates">${periodText(r)}</td>
-    <td data-label="Status">${statusBadge(r.status)}${r.change_id ? `<div class="chg-req">✏️ Change waiting for approval — ${escH(r.change_by_name || '')}<br><span>${escH(r.change_summary || '')}</span></div>` : ''}${r.status === 'booked' && r.end_date < today() ? '<div class="del-req">⚠ Never picked up — cancel it to free the record</div>' : ''}${pending}</td>
+    <td data-label="Status">${statusBadge(r.status)}${r.source === 'online' ? '<div class="online-tag">🌐 Booked online</div>' : ''}${r.change_id ? `<div class="chg-req">✏️ Change waiting for approval — ${escH(r.change_by_name || '')}<br><span>${escH(r.change_summary || '')}</span></div>` : ''}${r.status === 'booked' && r.end_date < today() ? '<div class="del-req">⚠ Never picked up — cancel it to free the record</div>' : ''}${pending}</td>
     <td data-label="Total">${ghc(r.subtotal)}</td>
     <td data-label="Paid">${ghc(r.total_paid)}</td>
     <td data-label="">${rentalActions(r)}</td>
@@ -1992,7 +2015,7 @@ async function showInvoice(id) {
     <div class="invoice-wrap" id="printable-invoice">
       <div class="invoice-header">
         <div>
-          <img src="${LOGO_SRC}" class="invoice-logo" alt="Creative Rentals">
+          <img src="${LOGO_SRC}" class="invoice-logo" alt="Uplink Creative Media">
           <div style="margin-top:8px;font-size:.8rem;color:#555">
             Adum-Kumasi, Opposite Oyerepa FM &amp; Bosheba Building<br>
             Tel: 0241 334 486 | 024 816 4307<br>
@@ -2064,9 +2087,9 @@ async function showInvoice(id) {
         </div>
         <div style="margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
           <div style="border-top:1px solid #111;padding-top:6px">Client signature &amp; date</div>
-          <div style="border-top:1px solid #111;padding-top:6px">Authorised by Creative Rentals</div>
+          <div style="border-top:1px solid #111;padding-top:6px">Authorised by UPLINK CREATIVE MEDIA</div>
         </div>
-        <p style="margin-top:14px;text-align:center;color:#888">RENT · CREATE · RETURN | Creative Rentals — Adum-Kumasi, Opposite Oyerepa FM &amp; Bosheba Building · 0241 334 486 / 024 816 4307 · creativerentals25@gmail.com</p>
+        <p style="margin-top:14px;text-align:center;color:#888">RENT · CREATE · RETURN | UPLINK CREATIVE MEDIA — Adum-Kumasi, Opposite Oyerepa FM &amp; Bosheba Building · 0241 334 486 / 024 816 4307 · creativerentals25@gmail.com</p>
       </div>
     </div>`;
     openModal('modal-invoice');
@@ -2112,7 +2135,7 @@ function shareWhatsApp() {
   const balance = subtotal + deposit - paid;
 
   const items = (r.equipment||[]).map(e => `  • ${e.name} x${e.qty} @ ${ghc(e.unit_price)}${(r.days||1)>1?'/day':''}`).join('\n');
-  const text = `*CREATIVE RENTALS — ${r.status === 'booked' ? 'Booking' : 'Invoice'} #R-${String(r.id).padStart(4,'0')}*\n` +
+  const text = `*UPLINK CREATIVE MEDIA — ${r.status === 'booked' ? 'Booking' : 'Invoice'} #R-${String(r.id).padStart(4,'0')}*\n` +
     `Adum-Kumasi, Opposite Oyerepa FM & Bosheba Building\n` +
     `Tel: 0241 334 486 | 024 816 4307\n\n` +
     `*Client:* ${r.client_name||'—'}\n` +
@@ -2124,7 +2147,7 @@ function shareWhatsApp() {
     `*Deposit:* ${ghc(deposit)}\n` +
     `*Paid:* ${ghc(paid)}\n` +
     `*Balance Due:* ${ghc(balance)}\n\n` +
-    `Thank you for choosing Creative Rentals! 🎥`;
+    `Thank you for choosing Uplink Creative Media! 🎥`;
 
   // Staff see a masked number, so WhatsApp opens without a number and they pick the chat themselves
   let phone = r.contact_hidden ? '' : (r.client_phone||'').replace(/[\s\-\(\)]/g,'');
@@ -2201,7 +2224,7 @@ function downloadCSV(name, header, rows) {
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const val = id => (document.getElementById(id) || {}).value;
   const f = val('rpt-from') || val('act-from') || 'start', t = val('rpt-to') || val('act-to') || 'now';
-  a.download = `CreativeRentals_${name}_${f}_to_${t}.csv`;
+  a.download = `UplinkCreativeMedia_${name}_${f}_to_${t}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -2482,7 +2505,7 @@ function exportExpenses() {
     ..._exp.items.map(x => [x.spent_on, x.category, x.description, (+x.amount).toFixed(2), EXP_METHOD[x.method] || x.method, x.paid_to, x.reference, x.equipment_name, x.created_by_name])];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-  a.download = `CreativeRentals_expenses_${val('exp-from') || 'start'}_to_${val('exp-to') || 'now'}.csv`;
+  a.download = `UplinkCreativeMedia_expenses_${val('exp-from') || 'start'}_to_${val('exp-to') || 'now'}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
 }
 
@@ -2503,6 +2526,7 @@ const ACT_ICON = { login:'🔓', login_failed:'⛔', password_change:'🔑', eme
   payment_create:'💰', payment_delete:'🗑️', client_create:'👤', client_update:'✏️', client_delete:'🗑️',
   equipment_create:'🎬', equipment_update:'✏️', equipment_photo:'📷', equipment_delete:'🗑️',
   expense_create:'🧾', expense_update:'✏️', expense_delete:'🗑️', settings_update:'⚙️', user_create:'🧑‍💼', user_update:'🛠️', user_delete:'🗑️', data_clear:'⚠️', data_import:'⬆️',
+  client_signup:'🌐', client_login:'🌐', client_login_failed:'⚠️', client_password_change:'🔑', client_online_update:'🌐',
   invoice_email:'📧', email_test:'📧', email_summary:'📊', password_reset_request:'✉️', password_reset:'🔑' };
 const ACT_WARN = ['login_failed','rental_delete','payment_delete','expense_delete','client_delete','equipment_delete','user_delete','data_clear','emergency_reset'];
 let _act = { items: [], more: false, filters: {} };
@@ -2535,6 +2559,7 @@ async function renderActivity() {
             <option value="users">User accounts</option>
             <option value="signins">Sign-ins & passwords</option>
             <option value="emails">📧 Emails sent</option>
+            <option value="online">🌐 Client page (online)</option>
             <option value="failed">⛔ Failed sign-ins only</option>
             <option value="deletes">🗑️ Deletions & cancellations</option>
             <option value="system">Super Admin actions</option>
@@ -2832,7 +2857,7 @@ async function loadEmailCard() {
     ? `<div class="mail-status off">⛔<div><strong>Email is off.</strong> Add <code>RESEND_API_KEY</code> in Render → your web service → Environment, then Save. See the steps in the README.</div></div>`
     : e.using_test_sender
     ? `<div class="mail-status warn">⚠️<div><strong>Email is on, in test mode.</strong> Sending as <code>${escH(e.from)}</code>, which only delivers to your own Resend sign-up email.
-         To reach clients, verify your domain in Resend → Domains and set <code>EMAIL_FROM</code> (e.g. <code>Creative Rentals &lt;bookings@yourdomain.com&gt;</code>).</div></div>`
+         To reach clients, verify your domain in Resend → Domains and set <code>EMAIL_FROM</code> (e.g. <code>Uplink Creative Media &lt;bookings@yourdomain.com&gt;</code>).</div></div>`
     : `<div class="mail-status ok">✅<div><strong>Email is on.</strong> Sending as <code>${escH(e.from)}</code>.
          ${e.counts.sent_24h} sent in the last 24 hours (free plan limit: 100 a day), ${e.counts.sent_month} this month (limit 3,000).</div></div>`;
   const tog = (k, title, sub) => `<label class="mail-toggle"><input type="checkbox" id="em-${k}" ${st[k] ? 'checked' : ''}><span>${title}<small>${sub}</small></span></label>`;
@@ -2979,6 +3004,8 @@ async function doClear() {
   document.getElementById('rnt-start').addEventListener('change', () => refreshAvailability());
   document.getElementById('rnt-end').addEventListener('change', () => refreshAvailability());
 
+  // Offline support + installable app (needed for the Play Store app)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   // Email features only show once email (Resend) is switched on
   GET('/api/auth/config').then(c => {
     document.getElementById('forgot-link').hidden = !c.email;

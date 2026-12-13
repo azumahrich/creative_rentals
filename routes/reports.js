@@ -150,6 +150,7 @@ router.get('/dashboard', async (req, res) => {
            AND end_date <  (NOW() AT TIME ZONE 'Africa/Accra')::date) AS missed_bookings,
         (SELECT COUNT(*) FROM rentals WHERE delete_requested_at IS NOT NULL) AS delete_requests,
         (SELECT COUNT(*) FROM rental_changes WHERE status = 'pending') AS change_requests,
+        (SELECT COUNT(*) FROM rentals WHERE source = 'online' AND created_at > NOW() - INTERVAL '7 days') AS online_7d,
         (SELECT COUNT(*) FROM rentals WHERE status='booked'
            AND start_date <= (NOW() AT TIME ZONE 'Africa/Accra')::date
            AND end_date   >= (NOW() AT TIME ZONE 'Africa/Accra')::date) AS pickups_today,

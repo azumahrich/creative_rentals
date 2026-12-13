@@ -7,12 +7,14 @@ router.use(requireAuth, requireSuperAdmin);
 
 // Groups shown in the "Type" filter
 const GROUPS = {
-  signins:   ['login', 'login_failed', 'password_change', 'password_reset_request', 'password_reset', 'emergency_reset'],
-  failed:    ['login_failed'],
+  signins:   ['login', 'login_failed', 'password_change', 'password_reset_request', 'password_reset', 'emergency_reset',
+              'client_signup', 'client_login', 'client_login_failed', 'client_password_change'],
+  online:    ['client_signup', 'client_login', 'client_login_failed', 'client_password_change', 'booking_create', 'booking_cancel'],
+  failed:    ['login_failed', 'client_login_failed'],
   rentals:   ['rental_create', 'booking_create', 'rental_pickup', 'rental_return', 'booking_cancel', 'rental_delete', 'rental_delete_request', 'rental_delete_reject', 'rental_delete_withdraw',
               'booking_edit', 'booking_edit_request', 'booking_edit_approve', 'booking_edit_reject', 'booking_edit_withdraw'],
   payments:  ['payment_create', 'payment_delete'],
-  clients:   ['client_create', 'client_update', 'client_delete'],
+  clients:   ['client_create', 'client_update', 'client_delete', 'client_online_update'],
   equipment: ['equipment_create', 'equipment_update', 'equipment_photo', 'equipment_delete'],
   expenses:  ['expense_create', 'expense_update', 'expense_delete'],
   users:     ['user_create', 'user_update', 'user_delete'],

@@ -48,6 +48,7 @@ app.use('/api/reports',   require('./routes/reports'));
 app.use('/api/admin',     require('./routes/admin'));
 app.use('/api/activity',  require('./routes/activity'));
 app.use('/api/email',     require('./routes/email'));
+app.use('/api/portal',    require('./routes/portal'));      // client sign-up / sign-in / online booking
 
 // Unknown API address → JSON 404 (not the app page)
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
@@ -59,6 +60,33 @@ app.use((err, req, res, next) => {
   console.error('[error]', req.method, req.originalUrl, err && err.stack || err);
   res.status(500).json({ error: 'Something went wrong on the server — please try again' });
 });
+
+// ─── Android app (Google Play) ────────────────────────────────────────────────
+// Proves to Android that the Play Store app belongs to this website, so it opens full-screen
+// (no browser address bar). Set these in Render → Environment once you have them:
+//   ANDROID_PACKAGE_NAME = the Package ID you chose in PWABuilder, e.g. com.uplinkcreativemedia.app
+//   ANDROID_SHA256       = SHA-256 certificate fingerprint(s) from Play Console → App integrity
+//                          (several allowed, separated by commas — e.g. the Play signing key and your upload key)
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  const pkg = (process.env.ANDROID_PACKAGE_NAME || '').trim();
+  const fps = (process.env.ANDROID_SHA256 || '').split(/[,\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+  res.set('Cache-Control', 'public, max-age=300');
+  if (!pkg || !fps.length) return res.json([]);
+  res.json([{ relation: ['delegate_permission/common.handle_all_urls'],
+              target: { namespace: 'android_app', package_name: pkg, sha256_cert_fingerprints: fps } }]);
+});
+
+// Service worker must always be fresh so app updates reach phones
+app.get('/sw.js', (req, res) => {
+  res.set({ 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' });
+  res.sendFile(path.join(__dirname, 'public', 'sw.js'));
+});
+
+// Public pages Google Play asks for (no sign-in needed)
+app.get(['/privacy', '/privacy-policy'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'privacy.html')));
+// Client booking page (clients sign up / sign in and book online)
+app.get(['/book', '/book/*', '/portal'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'book.html')));
+app.get(['/delete-account', '/account-deletion'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'delete-account.html')));
 
 // ─── Serve Frontend ───────────────────────────────────────────────────────────
 app.use(express.static(path.join(__dirname, 'public')));
@@ -164,5 +192,5 @@ async function emergencySuperAdminReset() {
 
 setupDatabase()
   .then(emergencySuperAdminReset)
-  .then(() => app.listen(PORT, () => { console.log(`Creative Rentals running on port ${PORT}`); require('./lib/scheduler').start(); }))
+  .then(() => app.listen(PORT, () => { console.log(`Uplink Creative Media running on port ${PORT}`); require('./lib/scheduler').start(); }))
   .catch(err => { console.error('Database setup failed: ' + describeDbError(err)); process.exit(1); });

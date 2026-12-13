@@ -1,6 +1,6 @@
-# Creative Rentals — Online Version
+# Uplink Creative Media — Online Version
 
-Photography & media equipment rental management for Creative Rentals, Adum-Kumasi.
+Photography & media equipment rental management for Uplink Creative Media, Adum-Kumasi.
 All data is stored in a PostgreSQL database on a server, so every phone, tablet and
 computer with the link sees the same live data.
 
@@ -133,7 +133,7 @@ db/index.js          Database connection
 middleware/auth.js   Login tokens and admin check
 routes/              API: auth, users, clients, equipment, rentals, payments, reports
 public/index.html    The app screens
-public/logo.png      Creative Rentals logo
+public/logo.png      Uplink Creative Media logo
 ```
 
 ## Expenses & net profit
@@ -158,7 +158,7 @@ month, 100 a day.
    the DNS records it shows at your domain provider. Wait until it says **Verified**.
 3. Render → your web service → **Environment** → add:
    - `RESEND_API_KEY` = the key from step 1
-   - `EMAIL_FROM` = `Creative Rentals <bookings@yourdomain.com>` (an address on the verified domain)
+   - `EMAIL_FROM` = `Uplink Creative Media <bookings@yourdomain.com>` (an address on the verified domain)
    Save — the app restarts.
 4. In the app: 🔑 **My account** → add your email. **Settings → Email** → **Send test**.
 
@@ -216,3 +216,29 @@ On the Users page, an admin can tick **Can add new clients** for any staff membe
 delete clients, and Ghana Card / phone stay masked for them afterwards. The usual rules apply (Ghana
 Card and phone required, no duplicate Ghana Cards). Switching it on or off takes effect immediately
 and is recorded in the Activity Log.
+
+## Google Play Store (Android app)
+
+The app is ready to be wrapped as an Android app (Trusted Web Activity) with PWABuilder:
+- `public/sw.js` — service worker (offline page, fast icons; your data is never stored on the phone)
+- `public/offline.html` — shown when there is no internet
+- `/privacy` and `/delete-account` — public pages Google Play requires
+- `/.well-known/assetlinks.json` — proves the Play app belongs to this website. Set in Render → Environment:
+  - `ANDROID_PACKAGE_NAME` = the Package ID used in PWABuilder (e.g. `com.uplinkcreativemedia.app`)
+  - `ANDROID_SHA256` = SHA-256 fingerprint(s) from Play Console → App integrity, comma-separated
+
+See PUBLISHING-GUIDE.txt in the Play Store assets folder for the full step-by-step.
+
+## Client booking page (/book)
+
+Clients sign up and sign in at **/book** (also linked from the staff sign-in screen) with their phone
+number and a password, then book instantly when the equipment is free.
+- Sign-up needs name, phone and Ghana Card. Someone who rented before keeps their history if BOTH their
+  phone and Ghana Card match the record we hold; a Ghana Card or phone already on file with different
+  details is refused ("please call us").
+- Clients see the equipment list (photos, rates, deposits, how many are free) — never other people's bookings.
+- Prices, deposits and the loyalty discount always come from your equipment list. Bookings are up to
+  30 days long, up to a year ahead, max 5 open online bookings per client. Clients can cancel before pickup.
+- In the staff app online bookings show "🌐 Booked online"; staff hand them over with "Picked up" as usual.
+- Admins: Clients page → 🔑 set a new online password, 🚫/✅ switch a client's online booking off/on.
+- Everything is in the Activity Log (filter "🌐 Client page").

@@ -23,9 +23,11 @@ router.get('/', async (req, res) => {
     ? 'name ILIKE $1 OR phone ILIKE $1 OR ghana_card ILIKE $1 OR company ILIKE $1'
     : 'name ILIKE $1 OR company ILIKE $1';
   try {
+    const base = `SELECT c.*, (a.client_id IS NOT NULL) AS online_account, a.active AS online_active, a.last_login_at AS online_last_login
+                  FROM clients c LEFT JOIN client_accounts a ON a.client_id = c.id`;
     const sql = q
-      ? `SELECT * FROM clients WHERE ${where} ORDER BY name`
-      : 'SELECT * FROM clients ORDER BY name';
+      ? `${base} WHERE ${where.replace(/(name|phone|ghana_card|company) ILIKE/g, 'c.$1 ILIKE')} ORDER BY c.name`
+      : `${base} ORDER BY c.name`;
     const { rows } = q
       ? await db.query(sql, [`%${q}%`])
       : await db.query(sql);
@@ -111,6 +113,28 @@ router.delete('/:id', requireAdmin, async (req, res) => {
     if (err.code === '23503') return res.status(409).json({ error: 'Client has existing rentals' });
     res.status(500).json({ error: err.message });
   }
+});
+
+// PATCH /api/clients/:id/online { active?, password? } — admins switch a client's online access
+// on/off or set a new password for them (signs them out of the client page everywhere)
+router.patch('/:id/online', requireAdmin, async (req, res) => {
+  const b = req.body || {};
+  const { rows: [a] } = await db.query(
+    `SELECT a.*, c.name FROM client_accounts a JOIN clients c ON c.id = a.client_id WHERE a.client_id=$1`, [req.params.id]);
+  if (!a) return res.status(404).json({ error: 'This client has no online account' });
+  const sets = [], vals = [], said = [];
+  if (b.active !== undefined) { vals.push(!!b.active); sets.push(`active=$${vals.length}`); said.push(b.active ? 'switched online access on' : 'switched online access off'); }
+  if (b.password !== undefined) {
+    if (String(b.password).length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    vals.push(await require('bcryptjs').hash(String(b.password), 10)); sets.push(`password=$${vals.length}`); said.push('set a new online password');
+  }
+  if (!sets.length) return res.status(400).json({ error: 'Nothing to change' });
+  vals.push(a.client_id);
+  const { rows: [u] } = await db.query(
+    `UPDATE client_accounts SET ${sets.join(', ')}, token_version = token_version + 1 WHERE client_id=$${vals.length} RETURNING active`, vals);
+  note(res, { action: 'client_online_update', entity: 'client', entity_id: a.client_id, client_id: a.client_id,
+    summary: `${said.join(' and ')} for ${a.name}` });
+  res.json({ ok: true, active: u.active });
 });
 
 module.exports = router;
