@@ -180,7 +180,8 @@ tr:hover td{background:rgba(255,255,255,.025)}
 .inv-table th{background:#f5f5f5;font-weight:700}
 .inv-table tfoot tr:last-child td{font-weight:700;background:#fff8f5}
 @media print{body *{visibility:hidden}.print-now,.print-now *{visibility:visible}.print-now{position:absolute;left:0;top:0;width:100%;padding:0}.modal-overlay{position:static}.no-print{display:none!important}}
-.q-line{display:grid;grid-template-columns:minmax(0,2.2fr) 64px 64px minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;align-items:center;margin-bottom:6px}
+.q-sec{margin:16px 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.q-line{display:grid;grid-template-columns:minmax(0,2.4fr) 70px 90px minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;align-items:center;margin-bottom:6px}
 .q-line input,.q-line select{padding:8px 8px;font-size:.85rem;min-width:0}
 .q-line .amt{text-align:right;font-weight:600;font-size:.85rem;white-space:nowrap}
 .q-head{font-size:.72rem;color:var(--text-dim);margin-bottom:4px}
@@ -554,45 +555,57 @@ tr:hover td{background:rgba(255,255,255,.025)}
   </div>
 </div>
 
-<!-- Quote Editor Modal (Super Admin) -->
+<!-- Quote Editor Modal (Super Admin) — quotes for event services -->
 <div class="modal-overlay" id="modal-quote">
   <div class="modal modal-lg">
     <div class="modal-header">
       <span class="modal-title" id="q-title">New Quote</span>
       <button class="modal-close" onclick="closeModal('modal-quote')">&times;</button>
     </div>
-    <div class="form-group"><label>Client</label>
-      <select id="q-client" onchange="quoteClientChanged()"></select></div>
+    <h4 class="q-sec">Client</h4>
+    <div class="form-group"><select id="q-client" onchange="quoteClientChanged()"></select></div>
     <div id="q-oneoff" class="input-row-3">
-      <div class="form-group"><label>Client name *</label><input id="q-cname" placeholder="e.g. Golden Events Ltd"></div>
+      <div class="form-group"><label>Client / organisation name *</label><input id="q-cname" placeholder="e.g. Mr & Mrs Owusu, ABC Ltd"></div>
       <div class="form-group"><label>Phone</label><input id="q-cphone" placeholder="024 123 4567"></div>
       <div class="form-group"><label>Email</label><input id="q-cemail" type="email"></div>
     </div>
+    <div class="form-group" style="max-width:260px"><label>Quote valid until</label><input id="q-valid" type="date"></div>
+    <h4 class="q-sec">Event</h4>
     <div class="input-row">
-      <div class="form-group"><label>Quote date</label><input id="q-issue" type="date"></div>
-      <div class="form-group"><label>Valid until</label><input id="q-valid" type="date"></div>
+      <div class="form-group"><label>Event name</label><input id="q-ename" placeholder="e.g. Kofi & Ama's Wedding"></div>
+      <div class="form-group"><label>Type of event</label><input id="q-etype" list="q-etypes" placeholder="Wedding, Funeral, Corporate…">
+        <datalist id="q-etypes"><option>Wedding</option><option>Engagement</option><option>Funeral</option><option>Birthday</option><option>Church event</option>
+          <option>Corporate event</option><option>Conference</option><option>Concert / Show</option><option>Graduation</option><option>Naming ceremony / Outdooring</option><option>Other</option></datalist></div>
     </div>
     <div class="input-row-3">
-      <div class="form-group"><label>Rental from <span class="text-dim">(optional)</span></label><input id="q-start" type="date" onchange="quoteDatesChanged()"></div>
-      <div class="form-group"><label>Rental to</label><input id="q-end" type="date" onchange="quoteDatesChanged()"></div>
-      <div class="form-group"><label>Pickup time</label><select id="q-pickup"></select></div>
+      <div class="form-group"><label>Event date</label><input id="q-edate" type="date"></div>
+      <div class="form-group"><label>End date <span class="text-dim">(if more than one day)</span></label><input id="q-eend" type="date"></div>
+      <div class="form-group"><label>Time</label><input id="q-etime" placeholder="e.g. 9:00 AM – 4:00 PM"></div>
     </div>
-    <label style="margin-top:6px">Lines</label>
-    <div class="q-line q-head"><span>Item / description</span><span>Qty</span><span>Days</span><span>Rate (GH₵/day)</span><span style="text-align:right">Amount</span><span></span></div>
+    <div class="form-group"><label>Venue / location</label><input id="q-venue" placeholder="e.g. Golden Tulip Hotel, Kumasi"></div>
+    <h4 class="q-sec">Services</h4>
+    <div class="q-line q-head"><span>Service / description</span><span>Qty</span><span>Unit</span><span>Price (GH₵)</span><span style="text-align:right">Amount</span><span></span></div>
     <div id="q-lines"></div>
-    <div class="flex gap-2" style="flex-wrap:wrap;margin:6px 0 14px">
-      <button class="btn btn-secondary btn-sm" onclick="addQuoteLine('equipment')">+ Equipment</button>
-      <button class="btn btn-secondary btn-sm" onclick="addQuoteLine('custom')">+ Custom line (transport, operator…)</button>
-    </div>
+    <datalist id="q-services"><option>Photography coverage</option><option>Videography coverage</option><option>Drone coverage</option>
+      <option>Live streaming</option><option>Edited highlight video</option><option>Full event video (edited)</option><option>Photo album / photo book</option>
+      <option>Printed photos</option><option>Photo booth</option><option>Sound system (PA)</option><option>Event lighting</option><option>LED screen</option>
+      <option>Projector &amp; screen</option><option>Transport &amp; logistics</option></datalist>
+    <datalist id="q-units"><option>event</option><option>day</option><option>hour</option><option>person</option><option>item</option><option>copy</option><option>set</option></datalist>
+    <button class="btn btn-secondary btn-sm" style="margin:6px 0 14px" onclick="addQuoteLine()">+ Add service</button>
     <div class="input-row-3">
       <div class="form-group"><label>Discount</label><select id="q-dtype" onchange="calcQuote()"><option value="none">No discount</option><option value="pct">Percent (%)</option><option value="amount">Amount (GH₵)</option></select></div>
       <div class="form-group"><label>Discount value</label><input id="q-dval" type="number" min="0" step="0.01" value="0" oninput="calcQuote()"></div>
-      <div class="form-group"><label>Refundable deposit (GH₵)</label><input id="q-deposit" type="number" min="0" step="0.01" value="0" oninput="_qDepTouched=true;calcQuote()">
-        <div class="text-dim" style="font-size:.72rem;margin-top:3px"><a href="#" style="color:var(--accent);text-decoration:none" onclick="_qDepTouched=false;calcQuote();return false">↺ Use equipment deposits</a></div></div>
+      <div class="form-group"><label>Advance to secure the date (%)</label><input id="q-adv" type="number" min="0" max="100" step="1" value="50" oninput="calcQuote()"></div>
+    </div>
+    <div class="input-row">
+      <div class="form-group"><label>Tax / levy name <span class="text-dim">(optional)</span></label><input id="q-taxlabel" placeholder="e.g. VAT & levies" oninput="calcQuote()"></div>
+      <div class="form-group"><label>Tax / levy (%)</label><input id="q-taxpct" type="number" min="0" max="100" step="0.01" value="0" oninput="calcQuote()"></div>
     </div>
     <div class="q-totals" id="q-totals"></div>
-    <div class="form-group" style="margin-top:12px"><label>Notes on the quote <span class="text-dim">(shown to the client)</span></label>
-      <textarea id="q-notes" rows="3" placeholder="e.g. Includes delivery to venue in Kumasi. Operator works 8am–6pm."></textarea></div>
+    <div class="form-group" style="margin-top:12px"><label>Notes <span class="text-dim">(shown to the client)</span></label>
+      <textarea id="q-notes" rows="2" placeholder="e.g. Coverage includes the church service and reception."></textarea></div>
+    <div class="form-group"><label>Terms &amp; payment details <span class="text-dim">(shown on the quote — your last terms are remembered)</span></label>
+      <textarea id="q-terms" rows="5"></textarea></div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="closeModal('modal-quote')">Cancel</button>
       <button class="btn btn-primary" id="q-save" onclick="saveQuote()">Save quote</button>
@@ -972,7 +985,7 @@ function navigate(page) {
   closeSidebar();
   document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === page));
   const titles = { dashboard:'Dashboard', rentals:'Rentals', clients:'Clients',
-                   equipment:'Equipment', payments:'Payments', reports:'Reports', expenses:'Expenses', users:'Users', settings:'Settings', activity:'Activity Log', quotes:'Quotes' };
+                   equipment:'Equipment', payments:'Payments', reports:'Reports', expenses:'Expenses', users:'Users', settings:'Settings', activity:'Activity Log', quotes:'Event Quotes' };
   document.getElementById('topbar-title').textContent = titles[page] || page;
   const action = document.getElementById('topbar-action');
   action.style.display = 'none';
@@ -1288,173 +1301,155 @@ function rentalActions(r) {
   </div>`;
 }
 // ═══════════════════════════════════════════════════════════════════
-//  Quotes (Super Admin)
+//  Quotes (Super Admin) — for event services (coverage, video, drone, sound…)
 // ═══════════════════════════════════════════════════════════════════
+let _rntQuote = null;      // (kept for older quote-to-booking code; not used by event quotes)
 const qRef = id => 'Q-' + String(id).padStart(4, '0');
-const Q_STATUS = { draft:'Draft', sent:'Sent', accepted:'Accepted', declined:'Declined', converted:'Booked', expired:'Expired' };
-let _quotes = [], _qFilter = '', _qSearch = '', _qEdit = null, _qDepTouched = false;
+const Q_STATUS = { draft:'Draft', sent:'Sent', accepted:'Accepted', declined:'Declined', expired:'Expired', converted:'Booked' };
+let _quotes = [], _qFilter = '', _qSearch = '', _qEdit = null;
 const qStatus = q => q.expired ? 'expired' : q.status;
 const qBadge = q => `<span class="badge badge-${qStatus(q)}">${Q_STATUS[qStatus(q)]}</span>`;
+const DEFAULT_TERMS = `• A {advance}% advance payment secures your event date. The balance is due on or before the event day.
+• Prices are in Ghana cedis (GH₵).
+• Travel and accommodation outside Kumasi may be charged separately.
+• Payment: cash, Mobile Money or bank transfer.`;
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+function eventWhen(q) {
+  if (!q.event_date) return '';
+  return fmtDate(q.event_date) + (q.event_end_date ? ' – ' + fmtDate(q.event_end_date) : '') + (q.event_time ? ', ' + q.event_time : '');
+}
 
 async function renderQuotes() {
   const action = document.getElementById('topbar-action');
   action.textContent = '+ New Quote'; action.style.display = 'flex'; action.onclick = () => openQuoteEditor(null);
   try { _quotes = await GET('/api/quotes'); } catch (err) { document.getElementById('page-content').innerHTML = `<div class="empty text-red">${escH(err.message)}</div>`; return; }
-  const open = _quotes.filter(q => ['draft','sent','accepted'].includes(qStatus(q)));
-  const won = _quotes.filter(q => q.status === 'converted');
+  const open = _quotes.filter(q => ['draft','sent'].includes(qStatus(q)));
+  const won = _quotes.filter(q => q.status === 'accepted');
   document.getElementById('page-content').innerHTML = `
-    <h1 class="page-title">Quotes</h1>
+    <h1 class="page-title">Event Quotes</h1>
     <div class="stat-grid" style="margin-bottom:16px">
-      <div class="stat-card"><div class="stat-label">Open quotes</div><div class="stat-value">${open.length}</div><div class="stat-sub">${ghc(open.reduce((t,q)=>t+ +q.total,0))}</div></div>
-      <div class="stat-card"><div class="stat-label">Accepted, not yet booked</div><div class="stat-value text-green">${_quotes.filter(q=>q.status==='accepted').length}</div></div>
-      <div class="stat-card"><div class="stat-label">Turned into bookings</div><div class="stat-value" style="color:#c4b5fd">${won.length}</div><div class="stat-sub">${ghc(won.reduce((t,q)=>t+ +q.total,0))}</div></div>
+      <div class="stat-card"><div class="stat-label">Waiting for client</div><div class="stat-value">${open.length}</div><div class="stat-sub">${ghc(open.reduce((t,q)=>t+ +q.total,0))}</div></div>
+      <div class="stat-card"><div class="stat-label">Accepted</div><div class="stat-value text-green">${won.length}</div><div class="stat-sub">${ghc(won.reduce((t,q)=>t+ +q.total,0))}</div></div>
+      <div class="stat-card"><div class="stat-label">Upcoming accepted events</div><div class="stat-value" style="color:#c4b5fd">${won.filter(q=>q.event_date && q.event_date >= today()).length}</div></div>
     </div>
     <div class="toolbar">
-      <input type="search" placeholder="Search client or Q-0001" value="${escH(_qSearch)}" oninput="_qSearch=this.value;drawQuotes()" style="flex:1;min-width:180px">
+      <input type="search" placeholder="Search client, event or Q-0001" value="${escH(_qSearch)}" oninput="_qSearch=this.value;drawQuotes()" style="flex:1;min-width:180px">
       <select onchange="_qFilter=this.value;drawQuotes()" style="width:170px">
-        <option value="">All statuses</option>${Object.entries(Q_STATUS).map(([k,v]) => `<option value="${k}"${k===_qFilter?' selected':''}>${v}</option>`).join('')}
+        <option value="">All statuses</option>${['draft','sent','accepted','declined','expired'].map(k => `<option value="${k}"${k===_qFilter?' selected':''}>${Q_STATUS[k]}</option>`).join('')}
       </select>
     </div>
     <div class="table-wrap"><table>
-      <thead><tr><th>Quote</th><th>Client</th><th>Date</th><th>Valid until</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Quote</th><th>Client</th><th>Event</th><th>Valid until</th><th>Total</th><th>Status</th><th></th></tr></thead>
       <tbody id="quotes-tbody"></tbody></table></div>`;
   drawQuotes();
 }
 function drawQuotes() {
   const s = _qSearch.trim().toLowerCase();
   const list = _quotes.filter(q => (!_qFilter || qStatus(q) === _qFilter) &&
-    (!s || qRef(q.id).toLowerCase().includes(s) || (q.client_name || '').toLowerCase().includes(s)));
+    (!s || qRef(q.id).toLowerCase().includes(s) || (q.client_name || '').toLowerCase().includes(s) || (q.event_name || '').toLowerCase().includes(s) || (q.venue || '').toLowerCase().includes(s)));
   document.getElementById('quotes-tbody').innerHTML = list.map(q => `<tr>
-      <td data-label="Quote"><strong>${qRef(q.id)}</strong></td>
-      <td data-label="Client">${escH(q.client_name)}${q.client_id ? '' : '<div class="text-dim" style="font-size:.72rem">not in client list</div>'}</td>
-      <td data-label="Date">${fmtDate(q.issue_date)}</td>
+      <td data-label="Quote"><strong>${qRef(q.id)}</strong><div class="text-dim" style="font-size:.72rem">${fmtDate(q.issue_date)}</div></td>
+      <td data-label="Client">${escH(q.client_name)}</td>
+      <td data-label="Event">${escH(q.event_name || q.event_type || '—')}<div class="text-dim" style="font-size:.75rem">${escH(eventWhen(q))}${q.venue ? ' · ' + escH(q.venue) : ''}</div></td>
       <td data-label="Valid until">${q.valid_until ? fmtDate(q.valid_until) : '—'}</td>
-      <td data-label="Total">${ghc(q.total)}${+q.deposit ? `<div class="text-dim" style="font-size:.72rem">+ ${ghc(q.deposit)} deposit</div>` : ''}</td>
-      <td data-label="Status">${qBadge(q)}${q.rental_id ? `<div class="text-dim" style="font-size:.72rem">${rRef(q.rental_id)}</div>` : ''}</td>
+      <td data-label="Total">${ghc(q.total)}${+q.advance_amt ? `<div class="text-dim" style="font-size:.72rem">advance ${ghc(q.advance_amt)}</div>` : ''}</td>
+      <td data-label="Status">${qBadge(q)}</td>
       <td data-label=""><div class="flex gap-2">
         <button class="btn-icon btn-sm" title="View / print / share" onclick="viewQuote(${q.id})">📄</button>
-        ${q.status !== 'converted' ? `<button class="btn-icon btn-sm" title="Edit" onclick="openQuoteEditor(${q.id})">✏️</button>` : ''}
+        <button class="btn-icon btn-sm" title="Edit" onclick="openQuoteEditor(${q.id})">✏️</button>
         <button class="btn-icon btn-sm" title="Copy as new quote" onclick="openQuoteEditor(${q.id}, true)">⧉</button>
         <button class="btn-icon btn-sm" title="Delete" onclick="deleteQuote(${q.id})">🗑️</button>
       </div></td></tr>`).join('') || `<tr><td colspan="7" class="empty">${_quotes.length ? 'No quotes match' : 'No quotes yet — tap “+ New Quote”'}</td></tr>`;
 }
 
 // ── Editor ──
-function eqPickOptions(sel) {
-  const cats = [...new Set(_allEquipment.map(e => e.category))];
-  return cats.map(c => `<optgroup label="${escH(c)}">${_allEquipment.filter(e => e.category === c)
-    .map(e => `<option value="${e.id}"${+sel === e.id ? ' selected' : ''}>${escH(e.name)} — ${ghc(e.price)}/day</option>`).join('')}</optgroup>`).join('');
-}
-function quoteDays() {
-  const a = document.getElementById('q-start').value, b = document.getElementById('q-end').value || a;
-  return a && b >= a ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1 : 1;
-}
-function addQuoteLine(kind, line) {
+function addQuoteLine(line) {
   const row = document.createElement('div'); row.className = 'q-line';
-  const isEq = kind === 'equipment' || (line && line.equipment_id);
-  const days = line ? line.days : quoteDays();
-  if (isEq) {
-    const first = line ? line.equipment_id : (_allEquipment[0] || {}).id;
-    row.innerHTML = `<select class="q-desc" onchange="quoteEqChanged(this)">${eqPickOptions(first)}</select>`;
-  } else row.innerHTML = `<input class="q-desc" placeholder="e.g. Transport to venue" value="${escH(line ? line.description : '')}" oninput="calcQuote()">`;
-  row.innerHTML += `<input class="q-qty" type="number" min="1" step="1" value="${line ? line.qty : 1}" oninput="calcQuote()">
-    <input class="q-days" type="number" min="1" step="1" value="${days}" oninput="calcQuote()">
+  row.innerHTML = `<input class="q-desc" list="q-services" placeholder="e.g. Photography coverage" value="${escH(line ? line.description : '')}" oninput="calcQuote()">
+    <input class="q-qty" type="number" min="0" step="0.5" value="${line ? +line.qty : 1}" oninput="calcQuote()">
+    <input class="q-unit" list="q-units" placeholder="event" value="${escH(line ? (line.unit || '') : 'event')}">
     <input class="q-price" type="number" min="0" step="0.01" value="${line ? line.unit_price : ''}" placeholder="0.00" oninput="calcQuote()">
     <span class="amt">GH₵ 0.00</span>
     <button class="btn-icon btn-sm" title="Remove line" onclick="this.parentElement.remove();calcQuote()">✕</button>`;
-  row.dataset.deposit = line ? (line.unit_deposit || 0) : 0;
   document.getElementById('q-lines').appendChild(row);
-  if (isEq && !line) quoteEqChanged(row.querySelector('select')); else calcQuote();
-}
-function quoteEqChanged(sel) {
-  const e = _allEquipment.find(x => x.id === +sel.value), row = sel.parentElement;
-  if (e) { row.querySelector('.q-price').value = (+e.price).toFixed(2); row.dataset.deposit = +e.deposit || 0; }
   calcQuote();
-}
-function quoteDatesChanged() {
-  const d = quoteDays();
-  document.querySelectorAll('#q-lines .q-days').forEach(i => i.value = d);
-  calcQuote();
+  if (!line) row.querySelector('.q-desc').focus();
 }
 function readQuoteLines() {
   return [...document.querySelectorAll('#q-lines .q-line')].map(row => {
-    const sel = row.querySelector('select.q-desc');
-    const eq = sel ? _allEquipment.find(x => x.id === +sel.value) : null;
-    const qty = parseInt(row.querySelector('.q-qty').value) || 0, days = parseInt(row.querySelector('.q-days').value) || 0;
-    const unit_price = parseFloat(row.querySelector('.q-price').value) || 0;
-    return { row, equipment_id: eq ? eq.id : null, description: eq ? eq.name : row.querySelector('.q-desc').value.trim(),
-             qty, days, unit_price, unit_deposit: eq ? +row.dataset.deposit || 0 : 0, amount: Math.round(qty * days * unit_price * 100) / 100 };
+    const qty = parseFloat(row.querySelector('.q-qty').value) || 0, unit_price = parseFloat(row.querySelector('.q-price').value) || 0;
+    return { row, description: row.querySelector('.q-desc').value.trim(), qty, unit: row.querySelector('.q-unit').value.trim(),
+             unit_price, amount: Math.round(qty * unit_price * 100) / 100 };
   });
 }
-function quoteMath(lines, dtype, dval, deposit) {
-  const sub = Math.round(lines.reduce((t, l) => t + l.amount, 0) * 100) / 100;
-  let disc = dtype === 'pct' ? Math.round(sub * dval) / 100 : dtype === 'amount' ? dval : 0;
-  disc = Math.min(Math.max(0, disc), sub);
-  return { sub, disc, total: Math.round((sub - disc) * 100) / 100, deposit, due: Math.round((sub - disc + deposit) * 100) / 100 };
+function quoteMath(lines) {
+  const r2 = n => Math.round(n * 100) / 100;
+  const sub = r2(lines.reduce((t, l) => t + l.amount, 0));
+  const dtype = document.getElementById('q-dtype').value, dval = parseFloat(document.getElementById('q-dval').value) || 0;
+  let disc = dtype === 'pct' ? r2(sub * dval / 100) : dtype === 'amount' ? dval : 0; disc = Math.min(Math.max(0, disc), sub);
+  const taxPct = parseFloat(document.getElementById('q-taxpct').value) || 0, tax = r2((sub - disc) * taxPct / 100);
+  const total = r2(sub - disc + tax), advPct = parseFloat(document.getElementById('q-adv').value) || 0, adv = r2(total * advPct / 100);
+  return { sub, disc, taxPct, tax, total, advPct, adv, bal: r2(total - adv) };
 }
 function calcQuote() {
   const lines = readQuoteLines();
   lines.forEach(l => l.row.querySelector('.amt').textContent = ghc(l.amount));
-  if (!_qDepTouched) document.getElementById('q-deposit').value = lines.reduce((t, l) => t + l.unit_deposit * l.qty, 0).toFixed(2);
-  const m = quoteMath(lines, document.getElementById('q-dtype').value, parseFloat(document.getElementById('q-dval').value) || 0,
-                      parseFloat(document.getElementById('q-deposit').value) || 0);
+  const m = quoteMath(lines), taxName = document.getElementById('q-taxlabel').value.trim() || 'Tax';
   document.getElementById('q-totals').innerHTML = `
     <div><span>Subtotal</span><span>${ghc(m.sub)}</span></div>
     ${m.disc ? `<div class="text-green"><span>Discount</span><span>− ${ghc(m.disc)}</span></div>` : ''}
-    <div><span>Quote total</span><strong>${ghc(m.total)}</strong></div>
-    <div><span>Refundable deposit</span><span>${ghc(m.deposit)}</span></div>
-    <div class="big"><span>Due at pickup</span><span>${ghc(m.due)}</span></div>`;
+    ${m.tax ? `<div><span>${escH(taxName)} (${m.taxPct}%)</span><span>${ghc(m.tax)}</span></div>` : ''}
+    <div class="big"><span>Total</span><span>${ghc(m.total)}</span></div>
+    ${m.adv ? `<div><span>Advance to secure the date (${m.advPct}%)</span><strong>${ghc(m.adv)}</strong></div><div><span>Balance on/before event day</span><span>${ghc(m.bal)}</span></div>` : ''}`;
 }
 function quoteClientChanged() {
   document.getElementById('q-oneoff').style.display = document.getElementById('q-client').value ? 'none' : '';
 }
 async function openQuoteEditor(id, copy = false) {
-  const q = id ? (_quotes.find(x => x.id === id) || await GET('/api/quotes/' + id)) : null;
+  const q = id ? await GET('/api/quotes/' + id).catch(() => null) : null;
+  if (id && !q) { toast('Quote not found', 'error'); return; }
   _qEdit = q && !copy ? q.id : null;
-  if (!_allEquipment.length) _allEquipment = await GET('/api/equipment');
   if (!_allClients.length) _allClients = await GET('/api/clients');
-  document.getElementById('q-title').textContent = _qEdit ? `Edit quote ${qRef(_qEdit)}` : copy ? `New quote (copy of ${qRef(id)})` : 'New Quote';
-  document.getElementById('q-client').innerHTML = '<option value="">— One-off client (not in client list) —</option>' +
+  document.getElementById('q-title').textContent = _qEdit ? `Edit quote ${qRef(_qEdit)}` : copy ? `New quote (copy of ${qRef(id)})` : 'New Event Quote';
+  document.getElementById('q-client').innerHTML = '<option value="">— New / one-off client (type details below) —</option>' +
     _allClients.map(c => `<option value="${c.id}">${escH(c.name)}${c.phone ? ' (' + escH(c.phone) + ')' : ''}</option>`).join('');
   const t = today(), plus = n => { const d = new Date(t + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-  document.getElementById('q-client').value = q && q.client_id ? q.client_id : '';
-  document.getElementById('q-cname').value = q ? q.client_name : '';
-  document.getElementById('q-cphone').value = q ? (q.client_phone || '') : '';
-  document.getElementById('q-cemail').value = q ? (q.client_email || '') : '';
-  document.getElementById('q-issue').value = q && !copy ? q.issue_date : t;
-  document.getElementById('q-valid').value = q && !copy ? (q.valid_until || '') : plus(7);
-  document.getElementById('q-start').value = q ? (q.start_date || '') : '';
-  document.getElementById('q-end').value = q ? (q.end_date || '') : '';
-  const pt = q && q.pickup_time ? q.pickup_time : '08:00';
-  document.getElementById('q-pickup').innerHTML = PICKUP_TIMES.map(x => `<option value="${x}"${x === pt ? ' selected' : ''}>${fmtTime(x)}</option>`).join('');
-  document.getElementById('q-dtype').value = q ? q.discount_type : 'none';
-  document.getElementById('q-dval').value = q ? +q.discount_value : 0;
-  document.getElementById('q-deposit').value = q ? (+q.deposit).toFixed(2) : '0.00';
-  document.getElementById('q-notes').value = q ? (q.notes || '') : '';
-  _qDepTouched = !!q;
+  const set = (el, v) => document.getElementById(el).value = v == null ? '' : v;
+  set('q-client', q && q.client_id ? q.client_id : '');
+  set('q-valid', q && !copy ? q.valid_until : plus(14));
+  set('q-cname', q ? q.client_name : ''); set('q-cphone', q ? q.client_phone : ''); set('q-cemail', q ? q.client_email : '');
+  set('q-ename', q ? q.event_name : ''); set('q-etype', q ? q.event_type : '');
+  set('q-edate', q && !copy ? q.event_date : ''); set('q-eend', q && !copy ? q.event_end_date : '');
+  set('q-etime', q ? q.event_time : ''); set('q-venue', q ? q.venue : '');
+  set('q-dtype', q ? q.discount_type : 'none'); set('q-dval', q ? +q.discount_value : 0);
+  set('q-taxlabel', q ? q.tax_label : (lsGet('ucm_q_taxlabel') || '')); set('q-taxpct', q ? +q.tax_pct : (+lsGet('ucm_q_taxpct') || 0));
+  set('q-adv', q ? +q.advance_pct : (lsGet('ucm_q_adv') || 50));
+  set('q-notes', q ? q.notes : '');
+  set('q-terms', q ? (q.terms || '') : (lsGet('ucm_q_terms') || DEFAULT_TERMS).replace(/\{advance\}/g, document.getElementById('q-adv').value || 50));
   document.getElementById('q-lines').innerHTML = '';
-  if (q) (q.items || []).forEach(l => addQuoteLine(l.equipment_id ? 'equipment' : 'custom', l));
-  else addQuoteLine('equipment');
+  if (q && (q.items || []).length) q.items.forEach(l => addQuoteLine(l)); else { addQuoteLine({ description: 'Photography coverage', qty: 1, unit: 'event', unit_price: '' }); }
   quoteClientChanged(); calcQuote();
   openModal('modal-quote');
 }
 async function saveQuote() {
-  const lines = readQuoteLines();
-  if (!lines.length) { toast('Add at least one line', 'error'); return; }
-  const bad = lines.find(l => !l.description || l.qty < 1 || l.days < 1);
-  if (bad) { toast('Every line needs a description, quantity and days', 'error'); return; }
+  const lines = readQuoteLines().filter(l => l.description || l.unit_price);
+  if (!lines.length) { toast('Add at least one service', 'error'); return; }
+  if (lines.some(l => !l.description || !(l.qty > 0))) { toast('Every line needs a description and a quantity', 'error'); return; }
+  const v = id => document.getElementById(id).value;
+  const advPct = parseFloat(v('q-adv')) || 0;
   const body = {
-    client_id: document.getElementById('q-client').value || null,
-    client_name: document.getElementById('q-cname').value, client_phone: document.getElementById('q-cphone').value,
-    client_email: document.getElementById('q-cemail').value,
-    issue_date: document.getElementById('q-issue').value, valid_until: document.getElementById('q-valid').value,
-    start_date: document.getElementById('q-start').value, end_date: document.getElementById('q-end').value,
-    pickup_time: document.getElementById('q-pickup').value,
+    client_id: v('q-client') || null, client_name: v('q-cname'), client_phone: v('q-cphone'), client_email: v('q-cemail'),
+    issue_date: _qEdit ? (_quotes.find(x => x.id === _qEdit) || {}).issue_date : today(),
+    valid_until: v('q-valid'),
+    event_name: v('q-ename'), event_type: v('q-etype'), event_date: v('q-edate'), event_end_date: v('q-eend'), event_time: v('q-etime'), venue: v('q-venue'),
     items: lines.map(({ row, amount, ...l }) => l),
-    discount_type: document.getElementById('q-dtype').value, discount_value: parseFloat(document.getElementById('q-dval').value) || 0,
-    deposit: parseFloat(document.getElementById('q-deposit').value) || 0, notes: document.getElementById('q-notes').value };
+    discount_type: v('q-dtype'), discount_value: parseFloat(v('q-dval')) || 0,
+    tax_label: v('q-taxlabel'), tax_pct: parseFloat(v('q-taxpct')) || 0, advance_pct: advPct,
+    notes: v('q-notes'), terms: v('q-terms') };
   try {
     const q = _qEdit ? await PUT('/api/quotes/' + _qEdit, body) : await POST('/api/quotes', body);
+    lsSet('ucm_q_terms', v('q-terms')); lsSet('ucm_q_adv', String(advPct)); lsSet('ucm_q_taxlabel', v('q-taxlabel')); lsSet('ucm_q_taxpct', v('q-taxpct'));
     closeModal('modal-quote'); toast(`Quote ${qRef(q.id)} saved`);
     await renderQuotes(); viewQuote(q.id);
   } catch (err) { toast(err.message, 'error'); }
@@ -1470,16 +1465,15 @@ async function viewQuote(id) {
   let q; try { q = await GET('/api/quotes/' + id); } catch (err) { toast(err.message, 'error'); return; }
   _qView = q;
   document.getElementById('qv-title').textContent = `Quote ${qRef(q.id)}`;
-  const period = q.start_date ? (q.start_date === q.end_date
-      ? `${fmtDate(q.start_date)}${q.pickup_time ? ', pickup ' + fmtTime(q.pickup_time) : ''}, return by 7:00 PM`
-      : `${fmtDate(q.start_date)}${q.pickup_time ? ' ' + fmtTime(q.pickup_time) : ''} → ${fmtDate(q.end_date)}, 7:00 PM`) : 'To be agreed';
-  const rows = (q.items || []).map(l => `<tr><td>${escH(l.description)}</td><td>${l.qty}</td><td>${l.days}</td><td>${ghc(l.unit_price)}</td><td>${ghc(l.amount)}</td></tr>`).join('');
+  const rows = (q.items || []).map(l => `<tr><td>${escH(l.description)}</td><td>${+l.qty}</td><td>${escH(l.unit || '')}</td><td>${ghc(l.unit_price)}</td><td>${ghc(l.amount)}</td></tr>`).join('');
+  const ev = [q.event_name && `<strong>${escH(q.event_name)}</strong>`, q.event_type && escH(q.event_type), eventWhen(q) && escH(eventWhen(q)), q.venue && escH(q.venue)].filter(Boolean).join('<br>') || 'To be confirmed';
+  const bal = +q.total - +q.advance_amt;
   document.getElementById('qv-doc').innerHTML = `
     <div class="invoice-wrap" id="printable-quote">
       <div class="invoice-header">
         <div>
           <img src="${LOGO_SRC}" class="invoice-logo" alt="Uplink Creative Media">
-          <div style="margin-top:8px;font-size:.8rem;color:#555">Adum-Kumasi, Opposite Oyerepa FM &amp; Bosheba Building<br>Tel: 0241 334 486 | 024 816 4307<br>creativerentals25@gmail.com</div>
+          <div style="margin-top:8px;font-size:.8rem;color:#555">UPLINK CREATIVE MEDIA<br>Adum-Kumasi, Opposite Oyerepa FM &amp; Bosheba Building<br>Tel: 0241 334 486 | 024 816 4307<br>creativerentals25@gmail.com</div>
         </div>
         <div class="invoice-title">
           <h2>QUOTATION</h2>
@@ -1489,44 +1483,39 @@ async function viewQuote(id) {
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;font-size:.82rem">
-        <div><strong style="color:#E8520A">PREPARED FOR</strong><br>${escH(q.client_name)}<br>${escH(q.client_phone || '')}<br>${escH(q.client_email || '')}</div>
-        <div><strong style="color:#E8520A">RENTAL PERIOD</strong><br>${period}</div>
+        <div><strong style="color:#E8520A">PREPARED FOR</strong><br>${escH(q.client_name)}${q.client_phone ? '<br>' + escH(q.client_phone) : ''}${q.client_email ? '<br>' + escH(q.client_email) : ''}</div>
+        <div><strong style="color:#E8520A">EVENT</strong><br>${ev}</div>
       </div>
       <table class="inv-table">
-        <thead><tr><th>Item / description</th><th>Qty</th><th>Days</th><th>Rate</th><th>Amount</th></tr></thead>
+        <thead><tr><th>Service / description</th><th>Qty</th><th>Unit</th><th>Price</th><th>Amount</th></tr></thead>
         <tbody>${rows}</tbody>
         <tfoot>
           <tr><td colspan="4" style="text-align:right">Subtotal</td><td>${ghc(q.subtotal)}</td></tr>
           ${+q.discount_amt ? `<tr><td colspan="4" style="text-align:right;color:green">Discount${q.discount_type === 'pct' ? ' (' + +q.discount_value + '%)' : ''}</td><td style="color:green">− ${ghc(q.discount_amt)}</td></tr>` : ''}
-          <tr><td colspan="4" style="text-align:right"><strong>Quote total</strong></td><td><strong>${ghc(q.total)}</strong></td></tr>
-          <tr><td colspan="4" style="text-align:right">Refundable deposit</td><td>${ghc(q.deposit)}</td></tr>
-          <tr><td colspan="4" style="text-align:right;color:#E8520A;font-weight:800">DUE AT PICKUP</td><td style="color:#E8520A;font-size:1.1rem">${ghc(+q.total + +q.deposit)}</td></tr>
+          ${+q.tax_amt ? `<tr><td colspan="4" style="text-align:right">${escH(q.tax_label || 'Tax')} (${+q.tax_pct}%)</td><td>${ghc(q.tax_amt)}</td></tr>` : ''}
+          <tr><td colspan="4" style="text-align:right;color:#E8520A;font-weight:800">TOTAL</td><td style="color:#E8520A;font-size:1.1rem">${ghc(q.total)}</td></tr>
+          ${+q.advance_amt ? `<tr><td colspan="4" style="text-align:right"><strong>Advance to secure the date (${+q.advance_pct}%)</strong></td><td><strong>${ghc(q.advance_amt)}</strong></td></tr>
+          <tr><td colspan="4" style="text-align:right">Balance on/before the event day</td><td>${ghc(bal)}</td></tr>` : ''}
         </tfoot>
       </table>
       ${q.notes ? `<div style="font-size:.82rem;margin:10px 0;white-space:pre-wrap"><strong>Notes</strong><br>${escH(q.notes)}</div>` : ''}
       <div class="inv-terms">
-        <ul style="margin:0 0 0 16px;font-size:.78rem;color:#444;line-height:1.6">
-          <li>Prices are in Ghana cedis (GH₵)${q.valid_until ? ' and this quotation is valid until ' + fmtDate(q.valid_until) : ''}.</li>
-          <li>Equipment is reserved only once the booking is confirmed, subject to availability.</li>
-          <li>The deposit is refunded after the equipment is returned and checked. A valid Ghana Card is required at pickup.</li>
-          <li>Our full rental terms and conditions apply.</li>
-        </ul>
+        ${q.terms ? `<div style="font-size:.78rem;color:#444;line-height:1.6;white-space:pre-wrap"><strong>Terms</strong><br>${escH(q.terms)}</div>` : ''}
+        ${q.valid_until ? `<p style="font-size:.78rem;color:#444;margin-top:6px">This quotation is valid until ${fmtDate(q.valid_until)}.</p>` : ''}
         <div style="margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
           <div style="border-top:1px solid #111;padding-top:6px">Accepted by (client) &amp; date</div>
           <div style="border-top:1px solid #111;padding-top:6px">For UPLINK CREATIVE MEDIA</div>
         </div>
       </div>
     </div>`;
-  const st = q.status;
+  const st = qStatus(q);
   document.getElementById('qv-actions').innerHTML = `
     <button class="btn btn-secondary" onclick="printDoc('printable-quote')">🖨 Print / PDF</button>
     <button class="btn btn-primary" onclick="shareQuote()">📲 WhatsApp</button>
-    ${st !== 'converted' ? `<button class="btn btn-secondary" onclick="closeModal('modal-quote-view');openQuoteEditor(${q.id})">✏️ Edit</button>` : ''}
-    ${['draft'].includes(st) ? `<button class="btn btn-secondary" onclick="setQuoteStatus('sent')">Mark sent</button>` : ''}
-    ${['draft','sent','declined'].includes(st) ? `<button class="btn btn-secondary" onclick="setQuoteStatus('accepted')">✔ Accepted</button>` : ''}
-    ${['draft','sent','accepted'].includes(st) ? `<button class="btn btn-secondary" onclick="setQuoteStatus('declined')">✖ Declined</button>` : ''}
-    ${st !== 'converted' && (q.items || []).some(l => l.equipment_id) ? `<button class="btn btn-primary" onclick="convertQuote()">📅 Turn into booking</button>` : ''}
-    ${st === 'converted' && q.rental_id ? `<button class="btn btn-secondary" onclick="closeModal('modal-quote-view');showInvoice(${q.rental_id})">Open ${rRef(q.rental_id)}</button>` : ''}`;
+    <button class="btn btn-secondary" onclick="closeModal('modal-quote-view');openQuoteEditor(${q.id})">✏️ Edit</button>
+    ${['draft','expired'].includes(st) && q.status === 'draft' ? `<button class="btn btn-secondary" onclick="setQuoteStatus('sent')">Mark sent</button>` : ''}
+    ${q.status !== 'accepted' ? `<button class="btn btn-secondary" onclick="setQuoteStatus('accepted')">✔ Accepted</button>` : ''}
+    ${q.status !== 'declined' ? `<button class="btn btn-secondary" onclick="setQuoteStatus('declined')">✖ Declined</button>` : ''}`;
   openModal('modal-quote-view');
 }
 async function setQuoteStatus(status) {
@@ -1535,40 +1524,17 @@ async function setQuoteStatus(status) {
 }
 function shareQuote() {
   const q = _qView; if (!q) return;
-  const lines = (q.items || []).map(l => `  • ${l.description}${l.qty > 1 ? ' x' + l.qty : ''}${l.days > 1 ? ', ' + l.days + ' days' : ''} — ${ghc(l.amount)}`).join('\n');
+  const lines = (q.items || []).map(l => `  • ${l.description}${+l.qty !== 1 || l.unit ? ` (${+l.qty} ${l.unit || ''})`.replace(' )', ')') : ''} — ${ghc(l.amount)}`).join('\n');
   const text = `*UPLINK CREATIVE MEDIA — Quotation ${qRef(q.id)}*\nAdum-Kumasi, Opposite Oyerepa FM & Bosheba Building\nTel: 0241 334 486 | 024 816 4307\n\n` +
-    `*For:* ${q.client_name}\n` + (q.start_date ? `*Rental:* ${fmtDate(q.start_date)}${q.end_date !== q.start_date ? ' → ' + fmtDate(q.end_date) : ''}\n` : '') +
-    `\n*Items:*\n${lines}\n\n*Subtotal:* ${ghc(q.subtotal)}\n` + (+q.discount_amt ? `*Discount:* − ${ghc(q.discount_amt)}\n` : '') +
-    `*Quote total:* ${ghc(q.total)}\n*Refundable deposit:* ${ghc(q.deposit)}\n*Due at pickup:* ${ghc(+q.total + +q.deposit)}\n` +
-    (q.valid_until ? `\n_Valid until ${fmtDate(q.valid_until)}. Equipment is reserved once the booking is confirmed._\n` : '') +
-    (q.notes ? `\n${q.notes}\n` : '') + `\nThank you for considering Uplink Creative Media! 🎥`;
+    `*For:* ${q.client_name}\n` + (q.event_name ? `*Event:* ${q.event_name}\n` : '') + (q.event_date ? `*Date:* ${eventWhen(q)}\n` : '') + (q.venue ? `*Venue:* ${q.venue}\n` : '') +
+    `\n*Services:*\n${lines}\n\n*Subtotal:* ${ghc(q.subtotal)}\n` + (+q.discount_amt ? `*Discount:* − ${ghc(q.discount_amt)}\n` : '') +
+    (+q.tax_amt ? `*${q.tax_label || 'Tax'} (${+q.tax_pct}%):* ${ghc(q.tax_amt)}\n` : '') + `*TOTAL:* ${ghc(q.total)}\n` +
+    (+q.advance_amt ? `*Advance to secure the date (${+q.advance_pct}%):* ${ghc(q.advance_amt)}\n*Balance on/before the event:* ${ghc(+q.total - +q.advance_amt)}\n` : '') +
+    (q.valid_until ? `\n_Valid until ${fmtDate(q.valid_until)}._\n` : '') + (q.notes ? `\n${q.notes}\n` : '') + (q.terms ? `\n${q.terms}\n` : '') +
+    `\nThank you for considering Uplink Creative Media! 🎥📸`;
   let phone = (q.client_phone || '').replace(/\D/g, ''); if (phone.startsWith('0')) phone = '233' + phone.slice(1);
   window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   if (q.status === 'draft') POST(`/api/quotes/${q.id}/status`, { status: 'sent' }).then(() => { if (_page === 'quotes') renderQuotes(); }).catch(() => {});
-}
-// Turn an accepted quote into a booking — opens the New Rental form filled in with the quote
-let _rntQuote = null;
-async function convertQuote() {
-  const q = _qView;
-  if (!q.client_id) { toast('Link this quote to a client first: Edit → choose the client (add them on the Clients page if new).', 'error'); return; }
-  const c = (_allClients.length ? _allClients : await GET('/api/clients')).find(x => x.id === q.client_id);
-  if (c && !clientReady(c)) { toast(`${c.name} needs a Ghana Card and phone on file before booking — edit them on the Clients page.`, 'error'); return; }
-  closeModal('modal-quote-view');
-  _rntQuote = q;
-  await openRentalModal();
-  _rntQuote = q;
-  document.getElementById('rnt-title').textContent = `Booking from quote ${qRef(q.id)}`;
-  document.getElementById('rnt-client').value = q.client_id;
-  const t = today();
-  const start = q.start_date && q.start_date >= t ? q.start_date : t, end = q.end_date && q.end_date >= start ? q.end_date : start;
-  document.getElementById('rnt-start').value = start; document.getElementById('rnt-end').value = end;
-  if (q.pickup_time) document.getElementById('rnt-pickup').value = q.pickup_time;
-  const extras = (q.items || []).filter(l => !l.equipment_id);
-  document.getElementById('rnt-notes').value = `From quote ${qRef(q.id)}` + (extras.length ? ` · Other charges: ${extras.map(l => l.description + ' ' + ghc(l.amount)).join(', ')}` : '') + (q.notes ? `\n${q.notes}` : '');
-  await refreshAvailability(false);
-  document.getElementById('rnt-eq-list').innerHTML = '';
-  (q.items || []).filter(l => l.equipment_id).forEach(l => addEquipmentRow({ equipment_id: l.equipment_id, qty: l.qty, unit_price: l.unit_price, unit_deposit: l.unit_deposit }));
-  calcRentalTotal();
 }
 
 // ── Booking edits ───────────────────────────────────────────────────

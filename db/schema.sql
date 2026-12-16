@@ -377,3 +377,16 @@ ALTER TABLE rentals ADD COLUMN IF NOT EXISTS quote_id INTEGER;
 -- Other charges on a booking that aren't equipment (from a quote: transport, operator, delivery…)
 ALTER TABLE rentals ADD COLUMN IF NOT EXISTS extras     JSONB NOT NULL DEFAULT '[]';
 ALTER TABLE rentals ADD COLUMN IF NOT EXISTS extras_amt NUMERIC(12,2) NOT NULL DEFAULT 0;
+-- Quotes are for event services (coverage, video, drone, sound…): event details, tax, advance, terms
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS event_name     TEXT;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS event_type     TEXT;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS event_date     DATE;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS event_end_date DATE;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS event_time     TEXT;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS venue          TEXT;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS tax_label      TEXT;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS tax_pct        NUMERIC(6,2) NOT NULL DEFAULT 0;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS tax_amt        NUMERIC(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS advance_pct    NUMERIC(6,2) NOT NULL DEFAULT 0;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS advance_amt    NUMERIC(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS terms          TEXT;

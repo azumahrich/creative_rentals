@@ -243,16 +243,16 @@ number and a password, then book instantly when the equipment is free.
 - Admins: Clients page → 🔑 set a new online password, 🚫/✅ switch a client's online booking off/on.
 - Everything is in the Activity Log (filter "🌐 Client page").
 
-## Quotes (Super Admin)
+## Event Quotes (Super Admin)
 
-Menu → **Quotes** (Super Admin only). Write a quotation for an existing client or a one-off name:
-equipment lines (rate filled in from your list, editable) and custom lines (transport, operator,
-delivery…), quantity and days per line, a discount (% or GH₵), a refundable deposit, "valid until",
-and notes. Totals are always worked out on the server.
-- 📄 View → **Print / PDF** or **WhatsApp** (sharing a draft marks it "Sent").
-- Mark **Accepted** / **Declined**; quotes past their date show as **Expired**; ⧉ copies a quote.
-- **Turn into booking** opens the booking form filled in from the quote (needs a client with Ghana
-  Card + phone). Availability is checked as usual; the booking keeps the quote's prices, discount,
-  deposit and custom lines ("other charges", shown on the invoice and counted in revenue), and the
-  quote is marked **Booked** with a link to it.
-- Every quote action is in the Activity Log (filter "Quotes").
+Menu → **Quotes** (Super Admin only). Quotations for clients who want to book Uplink Creative Media
+to cover an event — not for equipment rental.
+- Client (from the client list, or a new/one-off name, phone, email) and "valid until" (default 14 days).
+- Event: name, type, date (and end date for multi-day events), time, venue.
+- Services: description (suggestions: photography, videography, drone, live streaming, sound…),
+  quantity, unit (event, day, hour, person, copy…) and price.
+- Discount (% or GH₵), optional tax/levy line (your own name and %), and the advance % needed to
+  secure the date — the quote shows the advance and the balance due on/before the event day.
+- Notes and editable terms (your last terms, advance % and tax are remembered for the next quote).
+- 📄 View → Print / PDF or WhatsApp (sharing a draft marks it Sent); mark Accepted / Declined;
+  quotes past their date show Expired; ⧉ copies a quote. All quote actions are in the Activity Log.
